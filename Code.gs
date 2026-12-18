@@ -1,0 +1,111 @@
+// Vibes Projects 2027 - data service (Google Apps Script)
+// Owner: Samir Haidar (Samir@vibes.ae). Stores the app's projects in this spreadsheet.
+// PINs are kept only as hashes in Script Properties. Do not edit the "Data" column by hand.
+const SS = SpreadsheetApp.getActive();
+const PH = ['ID','Division','Status','Project name','Client','P.N','Show from','Show to','Projects in-charge','Project assistant','Vibes CPT','Last change','Changed by','Data (do not edit)'];
+const LH = ['Date & time','Changed by','Action','Project ID','Division','Project name','What changed'];
+function sheet_(name, head) {
+  let s = SS.getSheetByName(name);
+  if (!s) { s = SS.insertSheet(name); s.appendRow(head); s.setFrozenRows(1);
+    s.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#0b0b0b').setFontColor('#ffffff'); }
+  return s;
+}
+function setupSheets() {
+  sheet_('Projects', PH); sheet_('Change log', LH);
+  const d = SS.getSheetByName('Sheet1'); if (d && SS.getSheets().length > 2) SS.deleteSheet(d);
+}
+function hash_(p) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'vibes-projects-2027:' + String(p))); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return out_({ ok: true, app: 'vibes-projects-2027' }); }
+function row_(p) {
+  const j = (a) => Array.isArray(a) ? a.join(' / ') : (a || '');
+  return [p.id, p.div || '', p.status || '', p.name || '', p.client || '', p.pno || '', p.start || '', p.end || '', j(p.mgr), j(p.asst), p.cpt || '', p.upd || '', p.updBy || '', JSON.stringify(p)];
+}
+function readAll_() {
+  const s = sheet_('Projects', PH); const v = s.getDataRange().getValues(); const res = [];
+  for (let i = 1; i < v.length; i++) { if (v[i][13]) { try { res.push(JSON.parse(v[i][13])); } catch (e) {} } }
+  return res;
+}
+function findRow_(s, id) {
+  const ids = s.getRange(1, 1, s.getLastRow(), 1).getValues();
+  for (let i = 1; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 1;
+  return -1;
+}
+function rev_(P) { const r = Number(P.getProperty('REV') || 0) + 1; P.setProperty('REV', String(r)); return r; }
+function clean_(p) {
+  const o = {}; Object.keys(p || {}).forEach(k => { if (/^[a-zA-Z]{1,30}$/.test(k)) o[k] = p[k]; });
+  const t = JSON.stringify(o); if (t.length > 45000) throw new Error('too big');
+  return o;
+}
+function doPost(e) {
+  let r; try { r = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'bad' }); }
+  const P = PropertiesService.getScriptProperties();
+  const team = P.getProperty('TEAM'), admin = P.getProperty('ADMIN'), view = P.getProperty('VIEW');
+  if (r.action === 'status') return out_({ ok: true, setup: !team || !admin || !view });
+  if (r.action === 'setup') {
+    if (team && admin && view) return out_({ ok: false, err: 'done' });
+    const a = String(r.admin || ''), t = String(r.team || ''), v = String(r.view || '');
+    if (a.length < 4 || t.length < 4 || v.length < 4 || a === t || a === v || t === v) return out_({ ok: false, err: 'pin' });
+    P.setProperty('ADMIN', hash_(a)); P.setProperty('TEAM', hash_(t)); P.setProperty('VIEW', hash_(v)); setupSheets();
+    return out_({ ok: true, role: 'admin' });
+  }
+  if (r.action === 'import' && r.key && P.getProperty('IMPORTKEY') && r.key === P.getProperty('IMPORTKEY')) return import_(r, P, 'Bella (import)');
+  const h = hash_(r.pin || '');
+  const role = (admin && h === admin) ? 'admin' : (team && h === team) ? 'team' : (view && h === view) ? 'view' : null;
+  if (!role) { Utilities.sleep(800); return out_({ ok: false, err: 'pin' }); }
+  if (r.action === 'login') return out_({ ok: true, role });
+  if (r.action === 'rev') return out_({ ok: true, rev: Number(P.getProperty('REV') || 0) });
+  if (r.action === 'load') return out_({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_() });
+  if (role === 'view') return out_({ ok: false, err: 'readonly' });
+  const by = String(r.by || '').slice(0, 60);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = sheet_('Projects', PH), log = sheet_('Change log', LH), now = new Date();
+    const stamp = Utilities.formatDate(now, 'Asia/Dubai', "yyyy-MM-dd'T'HH:mm:ss.SSS");
+    if (r.action === 'save') {
+      let p = clean_(r.project); let row = -1, old = null;
+      if (p.id) { row = findRow_(s, p.id); if (row > 0) old = JSON.parse(s.getRange(row, 14).getValue() || '{}'); }
+      if (old && (old.upd || '') !== (r.base || '')) return out_({ ok: false, err: 'conflict', current: old });
+      if (!old) { let n = Number(P.getProperty('NEXTID') || 1); p.id = n; P.setProperty('NEXTID', String(n + 1)); }
+      p.upd = stamp; p.updBy = by;
+      const what = String(r.what || (old ? 'Changed' : 'Created project')).slice(0, 500);
+      p.history = (old && old.history ? old.history : []).concat([{ t: stamp.slice(0, 16), by: by, what: what }]).slice(-60);
+      if (row > 0) s.getRange(row, 1, 1, PH.length).setValues([row_(p)]); else s.appendRow(row_(p));
+      log.appendRow([now, by, old ? 'Edit' : 'New', p.id, p.div || '', p.name || '', what]);
+      return out_({ ok: true, project: p, rev: rev_(P) });
+    }
+    if (r.action === 'delete') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      const row = findRow_(s, r.id); if (row < 0) return out_({ ok: false, err: 'missing' });
+      const old = JSON.parse(s.getRange(row, 14).getValue() || '{}');
+      sheet_('Deleted', PH).appendRow(row_(old)); s.deleteRow(row);
+      log.appendRow([now, by, 'Delete', old.id, old.div || '', old.name || '', 'Deleted (copy kept in the Deleted tab)']);
+      return out_({ ok: true, rev: rev_(P) });
+    }
+    if (r.action === 'changePins') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      const nw = { ADMIN: r.admin, TEAM: r.team, VIEW: r.view }; const cur = { ADMIN: admin, TEAM: team, VIEW: view };
+      for (const k in nw) { if (nw[k]) { if (String(nw[k]).length < 4) return out_({ ok: false, err: 'pin' }); cur[k] = hash_(nw[k]); } }
+      if (cur.ADMIN === cur.TEAM || cur.ADMIN === cur.VIEW || cur.TEAM === cur.VIEW) return out_({ ok: false, err: 'same' });
+      for (const k in cur) P.setProperty(k, cur[k]);
+      log.appendRow([now, by, 'PINs', '', '', '', 'PINs changed: ' + Object.keys(nw).filter(k => nw[k]).join(', ')]);
+      return out_({ ok: true });
+    }
+    if (r.action === 'import') { if (role !== 'admin') return out_({ ok: false, err: 'admin' }); return import_(r, P, by); }
+    return out_({ ok: false, err: 'action' });
+  } finally { lock.releaseLock(); }
+}
+function import_(r, P, by) {
+  const s = sheet_('Projects', PH); sheet_('Change log', LH);
+  const list = (r.projects || []).map(clean_); if (!list.length) return out_({ ok: false, err: 'empty' });
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Dubai', "yyyy-MM-dd'T'HH:mm:ss.SSS");
+  if (r.replace && s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, PH.length).clearContent();
+  let n = Number(P.getProperty('NEXTID') || 1);
+  const rows = list.map(p => { if (!p.id || p.id >= n) n = Math.max(n, (p.id || n) + 1); p.upd = p.upd || stamp; p.updBy = p.updBy || by; return row_(p); });
+  const start = r.replace ? 2 : s.getLastRow() + 1;
+  s.getRange(start, 1, rows.length, PH.length).setValues(rows);
+  if (r.replace && s.getLastRow() > start + rows.length - 1) {}
+  P.setProperty('NEXTID', String(n));
+  SS.getSheetByName('Change log').appendRow([new Date(), by, 'Import', '', '', '', rows.length + ' projects imported']);
+  return out_({ ok: true, count: rows.length, rev: rev_(P) });
+}
