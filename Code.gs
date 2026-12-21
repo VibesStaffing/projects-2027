@@ -4,6 +4,11 @@
 const SS = SpreadsheetApp.getActive();
 const PH = ['ID','Division','Status','Project name','Client','P.N','Show from','Show to','Projects in-charge','Project assistant','Vibes CPT','Last change','Changed by','Data (do not edit)'];
 const LH = ['Date & time','Changed by','Action','Project ID','Division','Project name','What changed'];
+const TH = ['Name','Division','Position','Type','Access'];
+function readTeam_() {
+  const s = SS.getSheetByName('Team'); if (!s || s.getLastRow() < 2) return [];
+  return s.getRange(2, 1, s.getLastRow() - 1, TH.length).getValues().filter(r => r[0]).map(r => ({ name: String(r[0]), div: String(r[1]), pos: String(r[2]), type: String(r[3] || 'Full time'), active: String(r[4]).toLowerCase() !== 'off' }));
+}
 function sheet_(name, head) {
   let s = SS.getSheetByName(name);
   if (!s) { s = SS.insertSheet(name); s.appendRow(head); s.setFrozenRows(1);
@@ -55,7 +60,7 @@ function doPost(e) {
   if (!role) { Utilities.sleep(800); return out_({ ok: false, err: 'pin' }); }
   if (r.action === 'login') return out_({ ok: true, role });
   if (r.action === 'rev') return out_({ ok: true, rev: Number(P.getProperty('REV') || 0) });
-  if (r.action === 'load') return out_({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_() });
+  if (r.action === 'load') return out_({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_(), team: readTeam_() });
   if (role === 'view') return out_({ ok: false, err: 'readonly' });
   const by = String(r.by || '').slice(0, 60);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -90,6 +95,14 @@ function doPost(e) {
       for (const k in cur) P.setProperty(k, cur[k]);
       log.appendRow([now, by, 'PINs', '', '', '', 'PINs changed: ' + Object.keys(nw).filter(k => nw[k]).join(', ')]);
       return out_({ ok: true });
+    }
+    if (r.action === 'saveTeam') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      const list = (r.team || []).slice(0, 300).map(x => [String(x.name || '').trim().slice(0, 80), String(x.div || '').slice(0, 30), String(x.pos || '').slice(0, 60), x.type === 'Temporary' ? 'Temporary' : 'Full time', x.active === false ? 'Off' : 'On']).filter(x => x[0]);
+      const ts = sheet_('Team', TH); if (ts.getLastRow() > 1) ts.getRange(2, 1, ts.getLastRow() - 1, TH.length).clearContent();
+      if (list.length) ts.getRange(2, 1, list.length, TH.length).setValues(list);
+      log.appendRow([now, by, 'Team list', '', '', '', String(r.what || 'Team list updated').slice(0, 500)]);
+      return out_({ ok: true, team: readTeam_(), rev: rev_(P) });
     }
     if (r.action === 'import') { if (role !== 'admin') return out_({ ok: false, err: 'admin' }); return import_(r, P, by); }
     return out_({ ok: false, err: 'action' });
