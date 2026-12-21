@@ -155,6 +155,10 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
 .testtag{background:#95a5a6;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px;vertical-align:middle}
 .pl{display:block;font-size:13px;font-weight:600;margin-top:10px}.pl input,#pinIn{display:block;width:100%;margin-top:4px;font-size:18px;letter-spacing:3px}
 #delBtn.arm{background:#c0392b;color:#fff}
+#v-rep .rbar{margin-bottom:12px}#v-rep .rbar .card-b{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#v-rep .rbar label{display:flex;flex-direction:column;font-size:12px;font-weight:600;color:#555;gap:4px}
+#v-rep .rbar select,#v-rep .rbar input{min-height:36px}.rq-btns{display:flex;gap:6px;flex-wrap:wrap}.rq-btns button{min-height:36px;font-size:12px}.rnote{font-size:12px;color:#666;padding:0 14px 10px}
+#v-rep .t td.n,#v-rep .t th.n{text-align:right;white-space:nowrap}#v-rep .t tfoot td{font-weight:700;border-top:2px solid #1a1a2e;background:#f6f7fb}#v-rep .late{color:#c0392b;font-weight:700}#v-rep .nil{color:#c0392b}
+#v-rep .card{margin-bottom:12px}#v-rep .sub{font-size:12px;color:#666;font-weight:400}
 </style>
 </head>
 <body>
@@ -163,7 +167,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
   <div class="brand"><div class="mark">V</div><div><h1>Vibes Projects 2027</h1><p>Project Delivery · Samir@vibes.ae</p></div></div>
   <div class="who"><span>Signed in as <b id="meName">-</b></span><span class="acc" id="meAcc"></span><button id="switchBtn">Switch</button><button class="newbtn" id="newBtn">+ New project</button></div>
  </div>
- <nav class="tabs" id="tabs"><button data-v="cal" aria-selected="true">Calendar</button><button data-v="list" aria-selected="false">Projects</button><button data-v="dash" aria-selected="false">Dashboard</button><button data-v="miss" aria-selected="false">Missing info <span id="missCount"></span></button></nav>
+ <nav class="tabs" id="tabs"><button data-v="cal" aria-selected="true">Calendar</button><button data-v="list" aria-selected="false">Projects</button><button data-v="dash" aria-selected="false">Dashboard</button><button data-v="miss" aria-selected="false">Missing info <span id="missCount"></span></button><button data-v="rep" aria-selected="false">Reports</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -191,6 +195,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
  <section id="v-list" hidden></section>
  <section id="v-dash" hidden></section>
  <section id="v-miss" hidden></section>
+ <section id="v-rep" hidden><div class="card rbar"><div class="card-b"><label>Report<select id="rType"><option value="fin">Finance workload</option><option value="cost">Costing follow-up</option><option value="pay">Payments due</option><option value="team">Team workload</option></select></label><label>From<input type="date" id="rFrom"></label><label>To<input type="date" id="rTo"></label><span class="rq-btns"><button data-rp="m0">This month</button><button data-rp="m1">Next month</button><button data-rp="q">This quarter</button><button data-rp="y">Year 2027</button></span></div><div class="rnote" id="rNote"></div></div><div id="rOut"></div></section>
 </main>
 <footer>Shared with the Projects team · saved in Google Sheets · <span id="syncInfo"></span> <button id="pinBtn" hidden>Change PINs</button></footer>
 <div class="tip" id="tip"></div>
@@ -241,7 +246,7 @@ const dueHint=f=>{const e=fmt(f.end||f.start);return {'15 days after event':'15 
 const UNIS=['Black suit (BS)','All black','Office formals','Smart casual','UAE national dress','Client uniform','Vibes uniform','Other'];
 const MS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const KEY=[['name','Project name',1],['client','Client',1],['pno','P.N',0],['mgr','Projects in-charge',1],['cat','Category code',0],['city','City',1],['venue','Venue',1],['start','Show dates',1],['timings','Show Timings',1],['staff','No.Staff',1],['uniform','Uniform',1],['accreditation','Accreditation',1],['contract','Contract',0],['budget','Budget signed',1],['payment','Payment terms',0]];
-const FL={status:'Status',div:'Division',name:'Project name',client:'Client',pno:'P.N',cat:'Category code',mgr:'Projects in-charge',asst:'Project assistant',cpt:'Vibes CPT in-charge',contactName:'Client contact',contactNo:'Contact number',city:'City',venue:'Venue',onlineTraining:'Online training',onlineTrainingTo:'Online training to',onsiteTraining:'Onsite training',onsiteTrainingTo:'Onsite training to',trainingNotes:'Training details',buildFrom:'Build-up from',buildTo:'Build-up to',start:'Show from',end:'Show to',timings:'Show timings',staff:'No.Staff',sup:'No.Supervisors',roles:'Staff roles',uniform:'Uniform',staffNames:'Staff names & numbers',accreditation:'Accreditation',contract:'Contract',waiver:'Waiver',payment:'Payment terms',payDueManual:'Payment due date',budget:'Budget signed',cost:'Project cost',cptCosting:'CPT costing status',finCosting:'Finance costing status',notes:'Notes / Hall / area',onsite:'Onsite manager'};
+const FL={status:'Status',div:'Division',name:'Project name',client:'Client',pno:'P.N',cat:'Category code',mgr:'Projects in-charge',asst:'Project assistant',cpt:'Vibes CPT in-charge',contactName:'Client contact',contactNo:'Contact number',city:'City',venue:'Venue',onlineTraining:'Online training',onlineTrainingTo:'Online training to',onsiteTraining:'Onsite training',onsiteTrainingTo:'Onsite training to',trainingNotes:'Training details',buildFrom:'Build-up from',buildTo:'Build-up to',start:'Show from',end:'Show to',timings:'Show timings',staff:'No.Staff',sup:'No.Supervisors',roles:'Staff roles',uniform:'Uniform',staffNames:'Staff names & numbers',accreditation:'Accreditation',contract:'Contract',waiver:'Waiver',payment:'Payment terms',payDueManual:'Payment due date',budget:'Budget signed',cost:'Costing amount',cptCosting:'CPT costing status',finCosting:'Finance costing status',notes:'Notes / Hall / area',onsite:'Onsite manager'};
 const URGENT_DAYS=14;
 let P=[],ACC=null,ME='',TEMP=false,view='cal',editId=null,form=null;
 const AUTH='vp27_auth';let PIN='',REV=-1,BUSY=false;
@@ -299,15 +304,15 @@ async function boot(){const s=store.get();if(s&&s.pin){PIN=s.pin;ME=s.name;TEMP=
  try{const st=await api('status');show(st.setup?'gS':'gP')}catch(e){$('g0p').textContent='Could not reach the data. Check your internet and reload the page.'}}
 /* shared filters (Projects, Dashboard, Missing info) */
 function setupFilters(){buildMS()}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));['cal','list','dash','miss'].forEach(v=>$('v-'+v).hidden=v!==view);$('xpPanel').classList.remove('open');$('vrPanel').classList.remove('open');render()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));['cal','list','dash','miss','rep'].forEach(v=>$('v-'+v).hidden=v!==view);$('xpPanel').classList.remove('open');$('vrPanel').classList.remove('open');render()};
 const infoLegend='<span><i class="dot c-ok"></i>Complete</span><span><i class="dot c-warn"></i>Missing info</span><span><i class="dot c-bad"></i>Urgent: starts within '+URGENT_DAYS+' days (or running) with key info missing</span><span><i class="dot c-off"></i>Cancelled</span>';
 function render(){const mc=P.filter(p=>visibleDivs().includes(p.div)&&['warn','bad'].includes(check(p).lvl)).length;$('missCount').textContent=mc?'('+mc+')':'';
  document.querySelectorAll('.calonly').forEach(x=>x.style.display=view==='cal'?'':'none');$('cVr').style.display=(view==='cal'||view==='list')?'':'none';if(view!=='cal'&&view!=='list')$('vrPanel').classList.remove('open');document.querySelectorAll('.notcal').forEach(x=>x.style.display=view==='cal'?'none':'');
- $('tabLabel').textContent={list:listRange?'Projects '+fmtR(listRange):'All projects',dash:'Dashboard',miss:'Missing info'}[view]||'';
+ $('tabLabel').textContent={list:listRange?'Projects '+fmtR(listRange):'All projects',dash:'Dashboard',miss:'Missing info',rep:'Reports'}[view]||'';
  if(view==='cal'){renderCal();return}
  const L=view==='list'?listFiltered():filtered();$('sbar').textContent=L.length+' projects match the filters'+(view==='list'&&listRange?' · dates '+fmtR(listRange):'')+' · '+new Date().toLocaleString('en-GB');
  $('cLegend').innerHTML=visibleDivs().map(d=>`<div class="legend-item"><div class="legend-dot" style="background:${COLORS[d]}"></div>${d}</div>`).join('')+infoLegendItems();
- if(view==='list')renderList(L);if(view==='dash')renderDash(L);if(view==='miss')renderMiss(L)}
+ if(view==='list')renderList(L);if(view==='dash')renderDash(L);if(view==='miss')renderMiss(L);if(view==='rep')renderRep(L)}
 const infoLegendItems=()=>`<div class="legend-item" style="margin-left:10px;color:#666;font-weight:500">Info:</div><div class="legend-item"><span class="info-dot c-ok"></span>Complete</div><div class="legend-item"><span class="info-dot c-warn"></span>Missing info</div><div class="legend-item"><span class="info-dot c-bad"></span>Urgent</div><div class="legend-item"><span class="info-dot c-off"></span>Cancelled</div>`;
 /* ===== Calendar: same features as the live calendar ===== */
 let viewStart=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),customRange=null,selCol=null,listRange=null;
@@ -368,7 +373,7 @@ $('cVr').onclick=()=>{if(view==='list'){const a=listRange?listRange.start:new Da
 $('vrX').onclick=()=>$('vrPanel').classList.remove('open');
 $('vrGo').onclick=()=>{const a=D($('vrFrom').value),b=D($('vrTo').value);if(!a||!b){toast('Please select both From and To dates.');return}if(b<a){toast('The To date must be on or after the From date.');return}if(view==='list'){listRange={start:a,end:b};$('vrPanel').classList.remove('open');render();return}customRange={start:a,end:b};$('vrPanel').classList.remove('open');renderCal()};
 $('vrReset').onclick=()=>{if(view==='list'){listRange=null;$('vrPanel').classList.remove('open');render();return}customRange=null;$('vrPanel').classList.remove('open');renderCal()};
-$('cXp').onclick=()=>{if(view!=='cal'){exportList(view==='list'?listFiltered():filtered());return}const d=getDays();$('xpFrom').value=dk(d[0]);$('xpTo').value=dk(d[d.length-1]);tog('xpPanel','vrPanel')};
+$('cXp').onclick=()=>{if(view==='rep'){exportRep();return}if(view!=='cal'){exportList(view==='list'?listFiltered():filtered());return}const d=getDays();$('xpFrom').value=dk(d[0]);$('xpTo').value=dk(d[d.length-1]);tog('xpPanel','vrPanel')};
 $('xpX').onclick=()=>$('xpPanel').classList.remove('open');
 const ARGB=h=>'FF'+String(h||'#888888').replace('#','').toUpperCase();
 $('xpGo').onclick=async()=>{if(typeof ExcelJS==='undefined'){toast('Excel library not loaded');return}
@@ -404,7 +409,7 @@ const PCOLS=[['Info',p=>badge(check(p))],['Missing',p=>esc(check(p).miss.map(m=>
  ['Build-up from',p=>p.buildFrom?fmt(p.buildFrom):''],['Build-up to',p=>p.buildTo?fmt(p.buildTo):''],['Show from',p=>fmt(p.start)],['Show to',p=>fmt(p.end||p.start)],['Show Timings',p=>esc(p.timings)],
  ['No.Staff',p=>p.staff??''],['No.Supervisors',p=>p.sup??''],['Staff roles',p=>esc(p.roles)],['Uniform',p=>esc(p.uniform)],['Staff names & numbers',p=>esc((p.staffNames||'').replace(/\n/g,' · '))],
  ['Accreditation',p=>esc(p.accreditation)],['Contract',p=>esc(p.contract)],['Waiver',p=>esc(p.waiver)],['Payment terms',p=>esc(p.payment)],['Payment due date',p=>{const d=calcDue(p);return d?fmt(d):''}],['Budget signed',p=>esc(p.budget)],
- ['Project cost (AED)',p=>p.cost?Number(p.cost).toLocaleString('en'):''],['CPT costing status',p=>esc(p.cptCosting)],['Finance costing status',p=>esc(p.finCosting)],['Notes / Hall / area',p=>esc(p.notes)],['Last change',p=>{const h=(p.history||[]).slice(-1)[0];return h?esc(h.by+' · '+h.t.replace('T',' ')):''}],['Onsite manager',p=>esc(p.onsite)]];
+ ['Costing amount (AED)',p=>p.cost?Number(p.cost).toLocaleString('en'):''],['CPT costing status',p=>esc(p.cptCosting)],['Finance costing status',p=>esc(p.finCosting)],['Notes / Hall / area',p=>esc(p.notes)],['Last change',p=>{const h=(p.history||[]).slice(-1)[0];return h?esc(h.by+' · '+h.t.replace('T',' ')):''}],['Onsite manager',p=>esc(p.onsite)]];
 function renderList(L){
  if(!L.length){$('v-list').innerHTML='<div class="card"><div class="empty">No projects match the filters.</div></div>';return}
  const row=p=>{const c=check(p);return `<tr class="prow" data-id="${p.id}"><td class="fz1">${stChip(p.status)}</td><td class="fzd"><span style="color:${COLORS[p.div]}">&#9679;</span> ${p.div}</td><td class="fz2" title="${esc(p.name)}"><span class="info-dot c-${c.lvl}"></span><span class="pname">${p.src==='test'?'<span class="testtag">TEST</span> ':''}${esc(p.name)}</span></td><td class="fzc" title="${esc(p.client)}">${esc(p.client)}</td>${PCOLS.map(([,f])=>`<td>${f(p)}</td>`).join('')}</tr>`};
@@ -418,7 +423,7 @@ const XCOLS=[['Status',p=>p.status,14],['Division',p=>p.div,12],['Info',p=>LV[ch
  ['Online training from',p=>p.onlineTraining?fmt(p.onlineTraining):'',14],['Online training to',p=>p.onlineTrainingTo?fmt(p.onlineTrainingTo):'',14],['Onsite training from',p=>p.onsiteTraining?fmt(p.onsiteTraining):'',14],['Onsite training to',p=>p.onsiteTrainingTo?fmt(p.onsiteTrainingTo):'',14],['Training details',p=>p.trainingNotes,24],
  ['Build-up from',p=>p.buildFrom?fmt(p.buildFrom):'',12],['Build-up to',p=>p.buildTo?fmt(p.buildTo):'',12],['Show from',p=>p.start?fmt(p.start):'',12],['Show to',p=>fmt(p.end||p.start),12],['Show Timings',p=>p.timings,22],
  ['No.Staff',p=>p.staff??'',9],['No.Supervisors',p=>p.sup??'',13],['Staff roles',p=>p.roles,22],['Uniform',p=>p.uniform,18],['Staff names & numbers',p=>(p.staffNames||'').replace(/\n/g,'; '),30],
- ['Accreditation',p=>p.accreditation,12],['Contract',p=>p.contract,14],['Waiver',p=>p.waiver,10],['Payment terms',p=>p.payment,22],['Payment due date',p=>{const d=calcDue(p);return d?fmt(d):''},14],['Budget signed',p=>p.budget,14],['Project cost (AED)',p=>p.cost?Number(p.cost):'',14],['CPT costing status',p=>p.cptCosting,18],['Finance costing status',p=>p.finCosting,20],
+ ['Accreditation',p=>p.accreditation,12],['Contract',p=>p.contract,14],['Waiver',p=>p.waiver,10],['Payment terms',p=>p.payment,22],['Payment due date',p=>{const d=calcDue(p);return d?fmt(d):''},14],['Budget signed',p=>p.budget,14],['Costing amount (AED)',p=>p.cost?Number(p.cost):'',14],['CPT costing status',p=>p.cptCosting,18],['Finance costing status',p=>p.finCosting,20],
  ['Notes / Hall / area',p=>p.notes,30],['Last change',p=>{const h=(p.history||[]).slice(-1)[0];return h?h.by+' · '+h.t.replace('T',' '):''},26],['Onsite manager',p=>p.onsite,18]];
 async function exportList(L){if(typeof ExcelJS==='undefined'){toast('Excel library not loaded');return}
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Projects');const N=XCOLS.length;const solid=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
@@ -453,6 +458,63 @@ function renderMiss(L){const rows=L.map(p=>[p,check(p)]).filter(([,c])=>['warn',
  $('v-miss').innerHTML=rows.length?grp('Urgent: starts within '+URGENT_DAYS+' days or running, key info missing','#c0392b',bad)+grp('Missing info','#1a1a2e',warn):'<div class="card"><div class="empty">Everything is complete for these filters.</div></div>';
  $('v-miss').querySelectorAll('.miss').forEach(c=>c.onclick=()=>openForm(+c.dataset.id))}
 
+/* ===== Reports ===== */
+const AED=n=>Number(n||0).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:2});
+const amt=p=>Number(p.cost)||0,hasAmt=p=>p.cost!==''&&p.cost!=null&&!isNaN(Number(p.cost));
+const mgrs=p=>(p.mgr||[]).join(', ');
+function rDefaults(){if($('rFrom').value)return;const a=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),b=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0);$('rFrom').value=dk(a);$('rTo').value=dk(b)}
+$('v-rep').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const y=TODAY.getFullYear(),m=TODAY.getMonth();let a,z;
+ if(b.dataset.rp==='m0'){a=new Date(y,m,1);z=new Date(y,m+1,0)}else if(b.dataset.rp==='m1'){a=new Date(y,m+1,1);z=new Date(y,m+2,0)}else if(b.dataset.rp==='q'){const q=Math.floor(m/3)*3;a=new Date(y,q,1);z=new Date(y,q+3,0)}else{a=new Date(2027,0,1);z=new Date(2027,11,31)}
+ $('rFrom').value=dk(a);$('rTo').value=dk(z);render()});
+['rType','rFrom','rTo'].forEach(id=>$(id).addEventListener('change',()=>render()));
+const FINORD=['Not submitted','Submitted to Finance','Invoiced','Payment received'];
+function costStage(p){if(p.cptCosting!=='Approved by CPT')return p.cptCosting==='Sent to CPT'?'With CPT (sent, not approved)':'Not sent to CPT yet';if(!p.finCosting||p.finCosting==='Not submitted')return 'Approved by CPT, not submitted to Finance';return ''}
+function buildRep(L){rDefaults();const type=$('rType').value,A=$('rFrom').value,Z=$('rTo').value;if(!A||!Z||Z<A)return{err:'Choose a From and To date.'};
+ const per=fmt(A)+' – '+fmt(Z);const live=L.filter(p=>p.status!=='Cancelled');const ov=p=>{const s=p.start,e=p.end||p.start;return s&&s<=Z&&e>=A};const T=dk(TODAY);const ago=d=>Math.round((TODAY-D(d))/864e5);
+ if(type==='fin'){const rows=live.filter(ov).sort((a,b)=>a.div.localeCompare(b.div)||a.start.localeCompare(b.start));
+  const byS={};FINORD.concat(['(no status)']).forEach(s=>byS[s]={n:0,a:0});rows.forEach(p=>{const s=p.finCosting||'(no status)';(byS[s]=byS[s]||{n:0,a:0});byS[s].n++;byS[s].a+=amt(p)});
+  const byD={};rows.forEach(p=>{byD[p.div]=byD[p.div]||{n:0,a:0,m:0};byD[p.div].n++;byD[p.div].a+=amt(p);if(!hasAmt(p))byD[p.div].m++});
+  return{type,title:'Finance workload',per,note:'Projects with show days in this period (cancelled projects left out). Amounts are the Costing amount entered by the team.',
+   kpis:[['Projects',rows.length,1],['Total costing amount (AED)',AED(rows.reduce((a,p)=>a+amt(p),0))],['Not submitted to Finance',byS['Not submitted'].n+byS['(no status)'].n],['Payment received',byS['Payment received'].n],['Missing costing amount',rows.filter(p=>!hasAmt(p)).length]],
+   sums:[{h:'By Finance costing status',cols:['Status','Projects','Amount (AED)'],rows:Object.entries(byS).filter(([,v])=>v.n).map(([k,v])=>[k,v.n,v.a])},{h:'By division',cols:['Division','Projects','Amount (AED)','Missing amount'],rows:Object.entries(byD).map(([k,v])=>[k,v.n,v.a,v.m])}],
+   cols:[['Division',p=>p.div,12],['Project',p=>p.name,34],['Client',p=>p.client,28],['P.N',p=>p.pno,10],['Show dates',p=>range(p),22],['In-charge',mgrs,22],['Costing amount (AED)',p=>hasAmt(p)?amt(p):'',16,'n'],['CPT costing status',p=>p.cptCosting||'',18],['Finance costing status',p=>p.finCosting||'',20],['Payment terms',p=>p.payment||'',22],['Payment due',p=>{const d=calcDue(p);return d?fmt(d):''},14]],
+   rows,total:{label:'Total',col:6,val:rows.reduce((a,p)=>a+amt(p),0)}}}
+ if(type==='cost'){const rows=live.filter(p=>{const e=p.end||p.start;return e&&e>=A&&e<=Z&&e<T&&costStage(p)}).map(p=>Object.assign({},p,{_st:costStage(p),_d:ago(p.end||p.start)})).sort((a,b)=>b._d-a._d);
+  const st={};rows.forEach(p=>st[p._st]=(st[p._st]||0)+1);
+  return{type,title:'Costing follow-up',per,note:'Projects whose last show day is in this period and already passed, where costing is not yet approved by CPT and submitted to Finance.',
+   kpis:[['Projects to follow up',rows.length,1],['Not sent to CPT',st['Not sent to CPT yet']||0],['With CPT',st['With CPT (sent, not approved)']||0],['Approved, not sent to Finance',st['Approved by CPT, not submitted to Finance']||0],['Waiting more than 14 days',rows.filter(p=>p._d>14).length]],
+   sums:[],cols:[['Stage',p=>p._st,30],['Days since show ended',p=>p._d,12,'n'],['Division',p=>p.div,12],['Project',p=>p.name,34],['Client',p=>p.client,26],['Show ended',p=>fmt(p.end||p.start),14],['In-charge',mgrs,22],['Vibes CPT',p=>p.cpt||'',12],['Costing amount (AED)',p=>hasAmt(p)?amt(p):'',16,'n']],rows,late:p=>p._d>14}}
+ if(type==='pay'){const rows=live.filter(p=>{const d=calcDue(p);return d&&d>=A&&d<=Z&&p.finCosting!=='Payment received'}).map(p=>Object.assign({},p,{_due:calcDue(p)})).sort((a,b)=>a._due.localeCompare(b._due));
+  const od=rows.filter(p=>p._due<T);
+  return{type,title:'Payments due',per,note:'Payments expected in this period (from the payment terms), not yet marked "Payment received".',
+   kpis:[['Payments due',rows.length,1],['Total amount (AED)',AED(rows.reduce((a,p)=>a+amt(p),0))],['Overdue',od.length],['Overdue amount (AED)',AED(od.reduce((a,p)=>a+amt(p),0))],['Missing costing amount',rows.filter(p=>!hasAmt(p)).length]],
+   sums:[],cols:[['Payment due',p=>fmt(p._due),14],['Days overdue',p=>p._due<T?ago(p._due):'',10,'n'],['Division',p=>p.div,12],['Project',p=>p.name,34],['Client',p=>p.client,26],['Payment terms',p=>p.payment,22],['Finance costing status',p=>p.finCosting||'',20],['In-charge',mgrs,22],['Costing amount (AED)',p=>hasAmt(p)?amt(p):'',16,'n']],rows,late:p=>p._due<T,total:{label:'Total',col:8,val:rows.reduce((a,p)=>a+amt(p),0)}}}
+ const rows=live.filter(ov);const pp={};const add=(n,k,p)=>{pp[n]=pp[n]||{ic:0,as:0,staff:0,divs:new Set(),names:[]};pp[n][k]++;pp[n].divs.add(p.div);pp[n].names.push(p.name);if(k==='ic')pp[n].staff+=p.staff||0};
+ rows.forEach(p=>{(p.mgr||[]).forEach(n=>add(n,'ic',p));(p.asst||[]).forEach(n=>add(n,'as',p))});
+ const list=Object.entries(pp).map(([n,v])=>({n,...v,tot:v.ic+v.as})).sort((a,b)=>b.tot-a.tot);
+ return{type,title:'Team workload',per,note:'Projects with show days in this period, per person as In-charge or Assistant. Staff = total No.Staff on the projects they are in charge of.',
+  kpis:[['Projects',rows.length,1],['People involved',list.length],['Staff planned',rows.reduce((a,p)=>a+(p.staff||0),0)],['Busiest',list[0]?list[0].n+' ('+list[0].tot+')':'-']],
+  sums:[],cols:[['Name',x=>x.n,26],['As In-charge',x=>x.ic,12,'n'],['As Assistant',x=>x.as,12,'n'],['Total projects',x=>x.tot,12,'n'],['Staff (in-charge)',x=>x.staff,14,'n'],['Divisions',x=>[...x.divs].join(', '),20],['Projects',x=>[...new Set(x.names)].join(' · '),70]],rows:list}}
+function renderRep(L){const r=buildRep(L);if(r.err){$('rOut').innerHTML=`<div class="card"><div class="empty">${r.err}</div></div>`;return}
+ $('rNote').textContent=r.note+' Your filters above (division, status, managers…) also apply.';
+ const v=(c,x)=>{const z=c[1](x);return c[3]==='n'&&typeof z==='number'&&c[0].includes('AED')?AED(z):esc(z)};
+ let h=`<div class="kpis">${r.kpis.map(([l,n,d])=>`<div class="kpi ${d?'dark':''}"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+ r.sums.forEach(s=>{h+=`<div class="card"><div class="card-h">${s.h}</div><div style="overflow-x:auto"><table class="t"><thead><tr>${s.cols.map((c,i)=>`<th class="${i?'n':''}">${c}</th>`).join('')}</tr></thead><tbody>${s.rows.map(rw=>`<tr>${rw.map((c,i)=>`<td class="${i?'n':''}">${i===2?AED(c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`});
+ h+=`<div class="card"><div class="card-h">${r.title} <span class="sub" style="color:#c9cbe0">· ${r.per} · ${r.rows.length} rows</span></div><div style="overflow-x:auto">${r.rows.length?`<table class="t"><thead><tr>${r.cols.map(c=>`<th class="${c[3]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x=>`<tr ${x.id?`data-id="${x.id}" style="cursor:pointer"`:''} class="${r.late&&r.late(x)?'late':''}">${r.cols.map(c=>`<td class="${c[3]||''}${c[0].includes('AED')&&!hasAmt(x)&&x.id?' nil':''}">${c[0].includes('AED')&&x.id&&!hasAmt(x)?'missing':v(c,x)}</td>`).join('')}</tr>`).join('')}</tbody>${r.total?`<tfoot><tr>${r.cols.map((c,i)=>`<td class="${c[3]||''}">${i===0?r.total.label:i===r.total.col?AED(r.total.val):''}</td>`).join('')}</tr></tfoot>`:''}</table>`:'<div class="empty">Nothing for this period and these filters.</div>'}</div></div>`;
+ $('rOut').innerHTML=h;$('rOut').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>openForm(+tr.dataset.id))}
+async function exportRep(){if(typeof ExcelJS==='undefined'){toast('Excel library not loaded');return}const r=buildRep(filtered());if(r.err){toast(r.err);return}
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(r.title.slice(0,30));const N=r.cols.length;const solid=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});const money='#,##0.00';
+ r.cols.forEach((c,i)=>ws.getColumn(i+1).width=c[2]||14);
+ ws.mergeCells(1,1,1,N);ws.getCell(1,1).value='Vibes Events - '+r.title+' report';ws.getCell(1,1).font={bold:true,size:14,color:{argb:'FF1A1A2E'}};
+ ws.mergeCells(2,1,2,N);ws.getCell(2,1).value='Period: '+r.per+'   |   '+r.note+'   |   Prepared by '+ME+' · '+new Date().toLocaleString('en-GB')+'   |   Samir@vibes.ae';ws.getCell(2,1).font={italic:true,size:10,color:{argb:'FF666666'}};ws.getCell(2,1).alignment={wrapText:true};ws.getRow(2).height=30;
+ let row=4;r.kpis.forEach(([l,n])=>{ws.getCell(row,1).value=l;ws.getCell(row,1).font={size:10,color:{argb:'FF666666'}};const c=ws.getCell(row,2);c.value=n;c.font={bold:true,size:11};row++});row++;
+ const head=(cols)=>{const hr=ws.getRow(row);cols.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.fill=solid('FF1A1A2E');c.alignment={vertical:'middle',wrapText:true}});hr.height=26;row++};
+ r.sums.forEach(s=>{ws.getCell(row,1).value=s.h;ws.getCell(row,1).font={bold:true,size:11,color:{argb:'FF1A1A2E'}};row++;head(s.cols);s.rows.forEach(rw=>{rw.forEach((v,i)=>{const c=ws.getCell(row,i+1);c.value=v;c.font={size:10};if(i===2)c.numFmt=money});row++});row++});
+ const hdr=row;head(r.cols.map(c=>c[0]));const first=row;
+ r.rows.forEach((x,k)=>{r.cols.forEach((c,i)=>{const cell=ws.getCell(row,i+1);let v=c[1](x);if(c[0].includes('AED')&&typeof v==='number')cell.numFmt=money;if(c[0]==='Division'&&COLORS[v])cell.font={size:10,bold:true,color:{argb:ARGB(COLORS[v])}};else cell.font={size:10,color:{argb:r.late&&r.late(x)?'FFC0392B':'FF1A1A2E'}};cell.value=v;cell.alignment={vertical:'middle',wrapText:c[0]==='Projects'};cell.border={bottom:{style:'thin',color:{argb:'FFF0F2F7'}}};if(k%2)cell.fill=solid('FFF8F9FC')});row++});
+ if(r.total&&r.rows.length){const L1=ws.getCell(row,1);L1.value=r.total.label;L1.font={bold:true};const c=ws.getCell(row,r.total.col+1);const col=String.fromCharCode(65+r.total.col);c.value={formula:`SUM(${col}${first}:${col}${row-1})`,result:r.total.val};c.numFmt=money;c.font={bold:true};for(let i=1;i<=N;i++){const z=ws.getCell(row,i);z.fill=solid('FFF0F2F8');z.border={top:{style:'medium',color:{argb:'FF1A1A2E'}}}}}
+ ws.views=[{state:'frozen',ySplit:hdr}];ws.autoFilter={from:{row:hdr,column:1},to:{row:hdr,column:N}};ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
+ const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf])),el=document.createElement('a');el.href=url;el.download='Vibes_'+r.title.replace(/\W+/g,'_')+'_'+$('rFrom').value+'_to_'+$('rTo').value+'.xlsx';document.body.appendChild(el);el.click();el.remove();URL.revokeObjectURL(url)}
 /* ===== Form ===== */
 const F=(k,l,inp,o={})=>`<div class="fld ${o.full?'full':''}" data-k="${k}"><label>${l}${o.rq?' <span class="rq">*</span>':''}</label>${inp}${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
 const sel=(k,arr,v,ph='Select…')=>`<select data-f="${k}"><option value="">${ph}</option>${arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('')}</select>`;
@@ -492,7 +554,7 @@ function drawForm(){const f=form;const team=ALLTEAM;const ro=!canEdit();
  <fieldset><legend>Compliance</legend><div class="fg">${F('accreditation','Accreditation',sel('accreditation',YN,f.accreditation),{rq:1})}${F('contract','Contract',sel('contract',CONTR,f.contract))}${F('waiver','Waiver',sel('waiver',YN,f.waiver))}</div></fieldset>
  <fieldset><legend>Finance</legend><div class="fg">${F('payment','Payment terms',sel('payment',PAYS,f.payment))}
  <div class="fld" data-k="payDue"><label>Payment due date</label><div id="payDueBox"></div><div class="hint" id="payDueHint"></div></div>
- ${F('budget','Budget signed',sel('budget',BUDG,f.budget),{rq:1})}${F('cost','Project cost (AED)',txt('cost',f.cost,'0.00','number'))}
+ ${F('budget','Budget signed',sel('budget',BUDG,f.budget),{rq:1})}${F('cost','Costing amount (AED)',txt('cost',f.cost,'0.00','number'))}
  ${F('cptCosting','CPT costing status',sel('cptCosting',CPTC,f.cptCosting))}${F('finCosting','Finance costing status',sel('finCosting',FINC,f.finCosting))}</div></fieldset>
  <fieldset><legend>Notes / Hall / area</legend>${F('notes','Notes / Hall / area',`<textarea data-f="notes" placeholder="Hall or area, and anything the team should know">${esc(f.notes)}</textarea>`,{full:1})}</fieldset>
  <fieldset><legend>Onsite</legend><div class="fg">${F('onsite','Onsite manager (Vibes rep)',txt('onsite',f.onsite,'Name'))}</div></fieldset>
