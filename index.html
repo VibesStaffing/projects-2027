@@ -125,7 +125,7 @@ main .miss .chips{display:flex;flex-wrap:wrap;gap:5px}main .miss .chip{backgroun
 .empty{padding:30px;text-align:center;color:#888}
 /* drawer */
 .ovl{position:fixed;inset:0;background:rgba(11,11,11,.55);z-index:50;display:none}.ovl.show{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,100%);background:var(--bg);z-index:51;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100%,max(780px,55vw));background:var(--bg);z-index:51;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}
 .drawer.show{transform:none}
 .dh{background:var(--bk);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.dh h2{margin:0;font-size:18px}.dh button{background:transparent;color:#fff;border-color:#3a4448}
 .prog{padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
