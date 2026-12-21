@@ -169,6 +169,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
 .tdiv{margin-top:12px}.tdiv h4{margin:0 0 4px;font-size:12px;background:#1a1a2e;color:#fff;padding:6px 10px;border-radius:6px}.ttab{width:100%;border-collapse:collapse;font-size:13px}.ttab td{padding:4px;border-bottom:1px solid #eef0f4}.ttab input,.ttab select{width:100%;min-height:34px;font-size:13px}
 .ttab tr.offr td{opacity:.55}.acc-t{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;white-space:nowrap}.acc-t input{width:18px;height:18px;min-height:0}.tadd{display:grid;grid-template-columns:auto 2fr 1fr 1.4fr 1fr auto;gap:6px;align-items:center;margin-top:14px;padding-top:12px;border-top:2px solid #eee;font-size:13px}.tadd input,.tadd select{min-height:36px}
 .tcount{font-weight:400;opacity:.8}@media(max-width:700px){.tadd{grid-template-columns:1fr 1fr}.tadd b{grid-column:1/3}}
+#v-set .setc{margin-bottom:14px}#v-set .setc h2{margin:0 0 6px;font-size:18px}#v-set #pinDlg .card-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;align-items:end}#v-set #pinDlg h2,#v-set #pinDlg p{grid-column:1/-1}#v-set #pinDlg .pl{margin-top:6px}#v-set #pinDlg .card-b>div:last-child{grid-column:1/-1;max-width:420px}@media(max-width:800px){#v-set #pinDlg .card-b{grid-template-columns:1fr 1fr}}#v-set .tbox{max-width:none;width:auto;max-height:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -177,7 +178,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
   <div class="brand"><div class="mark">V</div><div><h1>Vibes Projects 2027</h1><p>Project Delivery · Samir@vibes.ae</p></div></div>
   <div class="who"><span>Signed in as <b id="meName">-</b></span><span class="acc" id="meAcc"></span><button id="teamBtn" hidden>Team list</button><button id="switchBtn">Switch</button><button class="newbtn" id="newBtn">+ New project</button></div>
  </div>
- <nav class="tabs" id="tabs"><button data-v="cal" aria-selected="true">Calendar</button><button data-v="list" aria-selected="false">Projects</button><button data-v="dash" aria-selected="false">Dashboard</button><button data-v="miss" aria-selected="false">Missing info <span id="missCount"></span></button><button data-v="rep" aria-selected="false">Reports</button></nav>
+ <nav class="tabs" id="tabs"><button data-v="cal" aria-selected="true">Calendar</button><button data-v="list" aria-selected="false">Projects</button><button data-v="dash" aria-selected="false">Dashboard</button><button data-v="miss" aria-selected="false">Missing info <span id="missCount"></span></button><button data-v="rep" aria-selected="false">Reports</button><button data-v="set" aria-selected="false" id="setTab" hidden>Settings</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -205,6 +206,14 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
  <section id="v-list" hidden></section>
  <section id="v-dash" hidden></section>
  <section id="v-miss" hidden></section>
+ <section id="v-set" hidden><div class="card setc" id="pinDlg"><div class="card-b"><h2>Change PINs</h2><p>Fill only the PINs you want to change (at least 4 digits). Leave the others empty. After changing the team or temporary PIN, share the new one with them. Everyone using an old PIN is asked for the new one next time the app loads.</p>
+ <label class="pl">New admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="cA"></label><label class="pl">New team PIN<input type="password" inputmode="numeric" autocomplete="off" id="cT"></label><label class="pl">New view-only PIN<input type="password" inputmode="numeric" autocomplete="off" id="cV"></label><label class="pl">Temporary staff PIN (they see only their own division)<input type="password" inputmode="numeric" autocomplete="off" id="cTm"></label>
+ <div style="display:flex;gap:8px;margin-top:12px"><button id="cX">Clear</button><button class="save" id="cOk" style="flex:1">Save new PINs</button></div></div></div>
+<div class="card setc" id="teamDlg"><div class="card-b tbox"><div class="tbh"><h2>Team list</h2><button id="tmX" hidden>Close</button></div><p>Everyone who can pick their name in the app, by division. Turn <b>Access</b> off to remove someone from the name lists without deleting them. Only the admin can change this list.</p>
+ <div id="tmBody"></div>
+ <div class="tadd"><b>Add a person</b><input id="tmName" placeholder="Full name"><select id="tmDiv"></select><input id="tmPos" placeholder="Position (optional)"><select id="tmType"><option>Full time</option><option>Temporary</option></select><button id="tmAdd">Add</button></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="tmCancel">Undo changes</button><button class="save" id="tmSave">Save team list</button></div></div></div>
+</section>
  <section id="v-rep" hidden><div class="card rbar"><div class="card-b"><label>Report<select id="rType"><option value="fin">Finance workload</option><option value="cost">Costing follow-up</option><option value="pay">Payments due</option><option value="team">Team workload</option></select></label><label>From<input type="date" id="rFrom"></label><label>To<input type="date" id="rTo"></label><span class="rq-btns"><button data-rp="m0">This month</button><button data-rp="m1">Next month</button><button data-rp="q">This quarter</button><button data-rp="y">Year 2027</button></span></div><div class="rnote" id="rNote"></div></div><div id="rOut"></div></section>
 </main>
 <footer>Shared with the Projects team · saved in Google Sheets · <span id="syncInfo"></span> <button id="pinBtn" hidden>Change PINs</button></footer>
@@ -226,13 +235,6 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
  <div class="gbox" id="gP" hidden><div class="mark">V</div><h2>Vibes Projects 2027</h2><p>Enter your PIN.</p><input type="password" inputmode="numeric" autocomplete="off" id="pinIn" placeholder="PIN"><button class="save" id="pinOk" style="width:100%;margin-top:12px">Enter</button></div>
  <div class="gbox" id="g2" hidden><div class="mark">V</div><h2>Who are you?</h2><p id="g2p"></p><select id="whoSel"></select><div id="tempBox" hidden style="margin-top:8px"><input id="tempName" placeholder="Temporary staff: type your full name"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="g2back">Back</button><button class="save" id="g2ok" style="flex:1">Continue</button></div></div>
 </div>
-<div class="gate" id="pinDlg" hidden><div class="gbox"><h2>Change PINs</h2><p>Fill only the PINs you want to change (at least 4 digits). Leave the others empty.</p>
- <label class="pl">New admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="cA"></label><label class="pl">New team PIN<input type="password" inputmode="numeric" autocomplete="off" id="cT"></label><label class="pl">New view-only PIN<input type="password" inputmode="numeric" autocomplete="off" id="cV"></label>
- <div style="display:flex;gap:8px;margin-top:12px"><button id="cX">Cancel</button><button class="save" id="cOk" style="flex:1">Save new PINs</button></div></div></div>
-<div class="gate" id="teamDlg" hidden><div class="gbox tbox"><div class="tbh"><h2>Team list</h2><button id="tmX">Close</button></div><p>Everyone who can pick their name in the app, by division. Turn <b>Access</b> off to remove someone from the name lists without deleting them. Only the admin can change this list.</p>
- <div id="tmBody"></div>
- <div class="tadd"><b>Add a person</b><input id="tmName" placeholder="Full name"><select id="tmDiv"></select><input id="tmPos" placeholder="Position (optional)"><select id="tmType"><option>Full time</option><option>Temporary</option></select><button id="tmAdd">Add</button></div>
- <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="tmCancel">Cancel</button><button class="save" id="tmSave">Save team list</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -269,11 +271,11 @@ const URGENT_DAYS=14;
 let P=[],ACC=null,ME='',TEMP=false,view='cal',editId=null,form=null;
 const AUTH='vp27_auth';let PIN='',REV=-1,BUSY=false;
 const store={get(){try{return JSON.parse(localStorage.getItem(AUTH)||'null')}catch(e){return null}},set(o){try{localStorage.setItem(AUTH,JSON.stringify(o))}catch(e){}},clear(){try{localStorage.removeItem(AUTH)}catch(e){}}};
-async function api(action,extra){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN},extra||{}))});return r.json()}
-const ERR={pin:'Wrong PIN',readonly:'View-only access: you can\'t make changes',admin:'Only the admin can do this',same:'The PINs must all be different',conflict:'Someone else changed this project'};
+async function api(action,extra){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN,by:ME},extra||{}))});return r.json()}
+let TEMPS=[],MYDIV='';const ERR={noaccess:'Your name is not active in the team list',div:'You can only work on projects of your own division',pin:'Wrong PIN',readonly:'View-only access: you can\'t make changes',admin:'Only the admin can do this',same:'The PINs must all be different',conflict:'Someone else changed this project'};
 async function load(quiet){if(!quiet)$('syncInfo').textContent='Loading…';
- try{const r=await api('load');if(!r.ok){if(r.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.')}else toast('Could not load: '+(ERR[r.err]||r.err));return false}
-  P=r.projects||[];REV=r.rev;ACC=r.role;if(r.team){applyTeam(r.team);if(r.team.length&&ME&&ACC==='team'&&!TEMP&&!ALLTEAM.includes(ME)){logout('Your access to the app is turned off. Please contact Samir.');return false}}$('syncInfo').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return true}
+ try{const r=await api('load');if(r.ok&&r.needName){ACC='temp';TEMPS=r.temps||[];P=[];$('syncInfo').textContent='';return 'name'}if(!r.ok){if(r.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.')}else if(r.err==='noaccess'){logout('Your access to the app is turned off. Please contact Samir.')}else toast('Could not load: '+(ERR[r.err]||r.err));return false}
+  P=r.projects||[];REV=r.rev;ACC=r.role;MYDIV=r.div||'';if(r.team){applyTeam(r.team);if(r.team.length&&ME&&ACC==='team'&&!TEMP&&!ALLTEAM.includes(ME)){logout('Your access to the app is turned off. Please contact Samir.');return false}}$('syncInfo').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return true}
  catch(e){$('syncInfo').textContent='Offline – could not reach the data';toast('Could not reach the data. Check your internet and press Refresh Data.');return false}}
 async function poll(){if(BUSY||!PIN||document.hidden||$('drawer').classList.contains('show'))return;try{const r=await api('rev');if(r.ok&&r.rev!==REV){if(await load(true)){buildMS();render()}}}catch(e){}}
 setInterval(poll,20000);
@@ -302,45 +304,46 @@ const LV={ok:['Complete','b-ok'],warn:['Missing info','b-warn'],bad:['Urgent','b
 const badge=c=>{const[t,cl]=LV[c.lvl];return `<span class="badge ${cl}"><span class="dot c-${c.lvl}"></span>${c.lvl==='ok'||c.lvl==='off'?t:t+' · '+c.miss.length}</span>`};
 const isLT=p=>/long[\s_]*term/i.test(p.cat||''),isPP=p=>/payment[\s_]*processing/i.test(p.cat||'');
 /* access */
-const ROLE_L={admin:'Admin',team:'Projects team',view:'View only'};
+const ROLE_L={admin:'Admin',team:'Projects team',view:'View only',temp:'Temporary staff'};
 const HRN=['Sreelatha Rajeev','Ahamad Rizy','Oussama Takieddine'];
-const visibleDivs=()=>DIVS;const canEdit=()=>ACC==='admin'||ACC==='team';
+const visibleDivs=()=>ACC==='temp'&&MYDIV?[MYDIV]:DIVS;const canEdit=()=>ACC==='admin'||ACC==='team'||ACC==='temp';
 const show=id=>['g0','gS','gP','g2'].forEach(x=>$(x).hidden=x!==id);
 function logout(msg){store.clear();PIN='';ACC=null;ME='';$('gate').hidden=false;$('pinIn').value='';show('gP');if(msg)toast(msg)}
-function fillWho(){const names=ACC==='admin'?['Samir Haidar']:ACC==='view'?HRN:ALLTEAM.filter(n=>n!=='Samir Haidar');
- $('g2p').textContent=ACC==='team'?'Pick your name. Seasonal or temporary staff can type their name.':'Pick your name.';
- $('whoSel').innerHTML='<option value="">Select your name</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('')+(ACC!=='admin'?'<option value="__temp">'+(ACC==='team'?'I\'m temporary / seasonal staff':'Someone else (type your name)')+'</option>':'');$('tempBox').hidden=true}
+function fillWho(){const names=ACC==='admin'?['Samir Haidar']:ACC==='view'?HRN:ACC==='temp'?TEMPS.map(x=>x.name):TEAMLIST.filter(x=>x.active&&x.type!=='Temporary'&&x.name!=='Samir Haidar').map(x=>x.name);
+ $('g2p').textContent=ACC==='temp'?(names.length?'Pick your name. You will see your division only.':'No temporary staff are active yet. Please contact Samir.'):'Pick your name. If your name is missing, please contact Samir.';
+ $('whoSel').innerHTML='<option value="">Select your name</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('')+'';$('tempBox').hidden=true}
 $('whoSel').onchange=()=>{$('tempBox').hidden=$('whoSel').value!=='__temp'};
 $('g2back').onclick=()=>logout();
-function enter(){$('gate').hidden=true;$('meName').textContent=ME+(TEMP?' (temp)':'');$('meAcc').textContent=ROLE_L[ACC]||'';$('newBtn').hidden=!canEdit();$('pinBtn').hidden=ACC!=='admin';$('teamBtn').hidden=ACC!=='admin';setupFilters();buildMS();render()}
-$('g2ok').onclick=()=>{let v=$('whoSel').value;TEMP=false;if(v==='__temp'){v=$('tempName').value.trim();TEMP=true;if(v.length<3){toast('Please type your full name');return}}if(!v){toast('Please pick your name');return}
- ME=v;store.set({pin:PIN,name:ME,temp:TEMP});enter()};
+function enter(){$('gate').hidden=true;$('meName').textContent=ME;$('meAcc').textContent=(ROLE_L[ACC]||'')+(ACC==='temp'&&MYDIV?' · '+MYDIV:'');const tmp=ACC==='temp';$('cXp').hidden=tmp;$('xpPanel').classList.remove('open');document.querySelector('#tabs [data-v=rep]').hidden=tmp;if(tmp&&view==='rep'){view='cal'}$('newBtn').hidden=!canEdit();$('pinBtn').hidden=true;$('teamBtn').hidden=true;$('setTab').hidden=ACC!=='admin';if(ACC!=='admin'&&view==='set')view='cal';setupFilters();buildMS();render()}
+$('g2ok').onclick=async()=>{const v=$('whoSel').value;TEMP=false;if(!v){toast('Please pick your name');return}
+ ME=v;if(ACC==='temp'){const ok=await load();if(ok!==true)return}store.set({pin:PIN,name:ME,temp:false});enter()};
 $('switchBtn').textContent='Log out';$('switchBtn').onclick=()=>logout();
-async function tryPin(pin){PIN=pin;$('pinOk').disabled=true;try{const ok=await load();if(ok){fillWho();show('g2');return true}PIN='';return false}finally{$('pinOk').disabled=false}}
+async function tryPin(pin){PIN=pin;ME='';$('pinOk').disabled=true;try{const ok=await load();if(ok){fillWho();show('g2');return true}PIN='';return false}finally{$('pinOk').disabled=false}}
 $('pinOk').onclick=async()=>{const v=$('pinIn').value.trim();if(!v){toast('Please enter your PIN');return}if(!await tryPin(v)){$('pinIn').value='';$('pinIn').focus()}};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinOk').click()};
 $('sOk').onclick=async()=>{const a=$('sA').value.trim(),tm=$('sT').value.trim(),v=$('sV').value.trim();if([a,tm,v].some(x=>x.length<4)){toast('Each PIN needs at least 4 digits');return}if(new Set([a,tm,v]).size<3){toast(ERR.same);return}
  try{const r=await api('setup',{admin:a,team:tm,view:v});if(!r.ok){toast(r.err==='done'?'PINs are already set':ERR[r.err]||r.err);return}['sA','sT','sV'].forEach(x=>$(x).value='');toast('PINs saved');await tryPin(a)}catch(e){toast('Could not reach the data')}};
-$('pinBtn').onclick=()=>{['cA','cT','cV'].forEach(x=>$(x).value='');$('pinDlg').hidden=false};$('cX').onclick=()=>$('pinDlg').hidden=true;
-$('cOk').onclick=async()=>{const a=$('cA').value.trim(),tm=$('cT').value.trim(),v=$('cV').value.trim();if(!a&&!tm&&!v){toast('Type at least one new PIN');return}if([a,tm,v].some(x=>x&&x.length<4)){toast('Each PIN needs at least 4 digits');return}
- const r=await api('changePins',{admin:a,team:tm,view:v,by:ME});if(!r.ok){toast(ERR[r.err]||r.err);return}$('pinDlg').hidden=true;if(a){PIN=a;store.set({pin:PIN,name:ME,temp:TEMP})}toast('PINs changed. Share the new team PIN with the team.')};
+$('pinBtn').onclick=()=>{};$('cX').onclick=()=>['cA','cT','cV','cTm'].forEach(x=>$(x).value='');
+$('cOk').onclick=async()=>{const a=$('cA').value.trim(),tm=$('cT').value.trim(),v=$('cV').value.trim(),tp=$('cTm').value.trim();if(!a&&!tm&&!v&&!tp){toast('Type at least one new PIN');return}if([a,tm,v,tp].some(x=>x&&x.length<4)){toast('Each PIN needs at least 4 digits');return}
+ const r=await api('changePins',{admin:a,team:tm,view:v,temp:tp,by:ME});if(!r.ok){toast(ERR[r.err]||r.err);return}['cA','cT','cV','cTm'].forEach(x=>$(x).value='');if(a){PIN=a;store.set({pin:PIN,name:ME,temp:TEMP})}toast('PINs changed. Share the new team PIN with the team.')};
 let TMED=[];
 function drawTeam(){const by=d=>TMED.map((x,i)=>({x,i})).filter(o=>o.x.div===d);const divs=[...new Set(TDIVS.concat(TMED.map(x=>x.div)))];
  $('tmBody').innerHTML=divs.filter(d=>by(d).length).map(d=>`<div class="tdiv"><h4>${esc(d)} <span class="tcount">· ${by(d).length} people · ${by(d).filter(o=>o.x.active).length} with access</span></h4><table class="ttab">${by(d).map(({x,i})=>`<tr class="${x.active?'':'offr'}"><td style="width:30%"><input data-ti="${i}" data-tf="name" value="${esc(x.name)}"></td><td style="width:16%"><select data-ti="${i}" data-tf="div">${divs.map(v=>`<option ${v===x.div?'selected':''}>${esc(v)}</option>`).join('')}</select></td><td><input data-ti="${i}" data-tf="pos" value="${esc(x.pos||'')}" placeholder="Position"></td><td style="width:14%"><select data-ti="${i}" data-tf="type"><option ${x.type!=='Temporary'?'selected':''}>Full time</option><option ${x.type==='Temporary'?'selected':''}>Temporary</option></select></td><td style="width:12%"><label class="acc-t"><input type="checkbox" data-ti="${i}" data-tf="active" ${x.active?'checked':''}>${x.active?'On':'Off'}</label></td></tr>`).join('')}</table></div>`).join('');
- $('tmBody').querySelectorAll('[data-ti]').forEach(el=>{const h=()=>{const x=TMED[+el.dataset.ti],k=el.dataset.tf;x[k]=k==='active'?el.checked:el.value;if(k==='active'||k==='div')drawTeam()};el.onchange=h;if(el.tagName==='INPUT'&&el.type!=='checkbox')el.oninput=()=>{TMED[+el.dataset.ti][el.dataset.tf]=el.value}})}
-$('teamBtn').onclick=()=>{TMED=JSON.parse(JSON.stringify(TEAMLIST));$('tmDiv').innerHTML=TDIVS.map(d=>`<option>${d}</option>`).join('');$('tmName').value='';$('tmPos').value='';drawTeam();$('teamDlg').hidden=false};
-$('tmX').onclick=$('tmCancel').onclick=()=>$('teamDlg').hidden=true;
-$('tmAdd').onclick=()=>{const n=$('tmName').value.trim().replace(/\s+/g,' ');if(n.length<3){toast('Type the full name');return}if(TMED.some(x=>x.name.toLowerCase()===n.toLowerCase())){toast(n+' is already in the list');return}TMED.push({name:n,div:$('tmDiv').value,pos:$('tmPos').value.trim(),type:$('tmType').value,active:true});$('tmName').value='';$('tmPos').value='';drawTeam();toast(n+' added – press Save team list')};
+ $('tmBody').querySelectorAll('[data-ti]').forEach(el=>{const h=()=>{SET_DIRTY=true;const x=TMED[+el.dataset.ti],k=el.dataset.tf;x[k]=k==='active'?el.checked:el.value;if(k==='active'||k==='div')drawTeam()};el.onchange=h;if(el.tagName==='INPUT'&&el.type!=='checkbox')el.oninput=()=>{TMED[+el.dataset.ti][el.dataset.tf]=el.value}})}
+let SET_DIRTY=false;function drawSettings(){if(!SET_DIRTY){TMED=JSON.parse(JSON.stringify(TEAMLIST))}$('tmDiv').innerHTML=TDIVS.map(d=>`<option>${d}</option>`).join('');drawTeam()}
+$('teamBtn').onclick=()=>{};
+$('tmX').onclick=$('tmCancel').onclick=()=>{SET_DIRTY=false;TMED=JSON.parse(JSON.stringify(TEAMLIST));drawTeam();toast('Changes undone')};
+$('tmAdd').onclick=()=>{const n=$('tmName').value.trim().replace(/\s+/g,' ');if(n.length<3){toast('Type the full name');return}if(TMED.some(x=>x.name.toLowerCase()===n.toLowerCase())){toast(n+' is already in the list');return}SET_DIRTY=true;TMED.push({name:n,div:$('tmDiv').value,pos:$('tmPos').value.trim(),type:$('tmType').value,active:true});$('tmName').value='';$('tmPos').value='';drawTeam();toast(n+' added – press Save team list')};
 $('tmSave').onclick=async()=>{const names=TMED.map(x=>x.name.trim().toLowerCase());if(names.some(n=>!n)){toast('A name is empty');return}if(new Set(names).size!==names.length){toast('A name appears twice');return}
  const old=new Map(TEAMLIST.map(x=>[x.name,x]));const ch=[];TMED.forEach(x=>{const o=old.get(x.name);if(!o)ch.push('added '+x.name);else{if(o.active!==x.active)ch.push(x.name+' access '+(x.active?'on':'off'));if(o.div!==x.div||o.type!==x.type||o.pos!==x.pos)ch.push(x.name+' details')}});TEAMLIST.forEach(o=>{if(!TMED.some(x=>x.name===o.name))ch.push('renamed/removed '+o.name)});
- const b=$('tmSave');b.disabled=true;try{const r=await api('saveTeam',{team:TMED,by:ME,what:ch.join('; ')||'Team list saved'});if(!r.ok){toast('Not saved: '+(ERR[r.err]||r.err));return}applyTeam(r.team);REV=r.rev;$('teamDlg').hidden=true;buildMS();render();toast('Team list saved')}catch(e){toast('Could not reach the data')}finally{b.disabled=false}};
-async function boot(){const s=store.get();if(s&&s.pin){PIN=s.pin;ME=s.name;TEMP=!!s.temp;$('g0p').textContent='Loading projects…';if(await load()){enter();return}if(!PIN)return}
+ const b=$('tmSave');b.disabled=true;try{const r=await api('saveTeam',{team:TMED,by:ME,what:ch.join('; ')||'Team list saved'});if(!r.ok){toast('Not saved: '+(ERR[r.err]||r.err));return}applyTeam(r.team);REV=r.rev;SET_DIRTY=false;TMED=JSON.parse(JSON.stringify(TEAMLIST));drawTeam();toast('Team list saved')}catch(e){toast('Could not reach the data')}finally{b.disabled=false}};
+async function boot(){const s=store.get();if(s&&s.pin){PIN=s.pin;ME=s.name;TEMP=false;$('g0p').textContent='Loading projects…';const ok=await load();if(ok===true){enter();return}if(ok==='name'){fillWho();show('g2');return}if(!PIN)return}
  try{const st=await api('status');show(st.setup?'gS':'gP')}catch(e){$('g0p').textContent='Could not reach the data. Check your internet and reload the page.'}}
 /* shared filters (Projects, Dashboard, Missing info) */
 function setupFilters(){buildMS()}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));['cal','list','dash','miss','rep'].forEach(v=>$('v-'+v).hidden=v!==view);$('xpPanel').classList.remove('open');$('vrPanel').classList.remove('open');render()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));['cal','list','dash','miss','rep','set'].forEach(v=>$('v-'+v).hidden=v!==view);$('xpPanel').classList.remove('open');$('vrPanel').classList.remove('open');render()};
 const infoLegend='<span><i class="dot c-ok"></i>Complete</span><span><i class="dot c-warn"></i>Missing info</span><span><i class="dot c-bad"></i>Urgent: starts within '+URGENT_DAYS+' days (or running) with key info missing</span><span><i class="dot c-off"></i>Cancelled</span>';
-function render(){const mc=P.filter(p=>visibleDivs().includes(p.div)&&['warn','bad'].includes(check(p).lvl)).length;$('missCount').textContent=mc?'('+mc+')':'';
+function render(){$('shared').style.display=view==='set'?'none':'';if(view==='set'){drawSettings();return}const mc=P.filter(p=>visibleDivs().includes(p.div)&&['warn','bad'].includes(check(p).lvl)).length;$('missCount').textContent=mc?'('+mc+')':'';
  document.querySelectorAll('.calonly').forEach(x=>x.style.display=view==='cal'?'':'none');$('cVr').style.display=(view==='cal'||view==='list')?'':'none';if(view!=='cal'&&view!=='list')$('vrPanel').classList.remove('open');document.querySelectorAll('.notcal').forEach(x=>x.style.display=view==='cal'?'none':'');
  $('tabLabel').textContent={list:listRange?'Projects '+fmtR(listRange):'All projects',dash:'Dashboard',miss:'Missing info',rep:'Reports'}[view]||'';
  if(view==='cal'){renderCal();return}

@@ -45,7 +45,7 @@ function clean_(p) {
 function doPost(e) {
   let r; try { r = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'bad' }); }
   const P = PropertiesService.getScriptProperties();
-  const team = P.getProperty('TEAM'), admin = P.getProperty('ADMIN'), view = P.getProperty('VIEW');
+  const team = P.getProperty('TEAM'), admin = P.getProperty('ADMIN'), view = P.getProperty('VIEW'), tmp = P.getProperty('TMP');
   if (r.action === 'status') return out_({ ok: true, setup: !team || !admin || !view });
   if (r.action === 'setup') {
     if (team && admin && view) return out_({ ok: false, err: 'done' });
@@ -56,8 +56,17 @@ function doPost(e) {
   }
   if (r.action === 'import' && r.key && P.getProperty('IMPORTKEY') && r.key === P.getProperty('IMPORTKEY')) return import_(r, P, 'Bella (import)');
   const h = hash_(r.pin || '');
-  const role = (admin && h === admin) ? 'admin' : (team && h === team) ? 'team' : (view && h === view) ? 'view' : null;
+  const role = (admin && h === admin) ? 'admin' : (team && h === team) ? 'team' : (view && h === view) ? 'view' : (tmp && h === tmp) ? 'temp' : null;
   if (!role) { Utilities.sleep(800); return out_({ ok: false, err: 'pin' }); }
+  let me = null;
+  if (role === 'temp') {
+    const temps = readTeam_().filter(x => x.active && x.type === 'Temporary');
+    if (r.action === 'login' || (r.action === 'load' && !r.by)) return out_({ ok: true, role, needName: true, temps: temps.map(x => ({ name: x.name, div: x.div })) });
+    me = temps.find(x => x.name === String(r.by || ''));
+    if (!me) return out_({ ok: false, err: 'noaccess' });
+    if (r.action === 'load') return out_({ ok: true, role, div: me.div, rev: Number(P.getProperty('REV') || 0), projects: readAll_().filter(p => p.div === me.div), team: readTeam_() });
+    if (r.action !== 'rev' && r.action !== 'save') return out_({ ok: false, err: 'admin' });
+  }
   if (r.action === 'login') return out_({ ok: true, role });
   if (r.action === 'rev') return out_({ ok: true, rev: Number(P.getProperty('REV') || 0) });
   if (r.action === 'load') return out_({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_(), team: readTeam_() });
@@ -70,6 +79,7 @@ function doPost(e) {
     if (r.action === 'save') {
       let p = clean_(r.project); let row = -1, old = null;
       if (p.id) { row = findRow_(s, p.id); if (row > 0) old = JSON.parse(s.getRange(row, 14).getValue() || '{}'); }
+      if (me && (p.div !== me.div || (old && old.div !== me.div))) return out_({ ok: false, err: 'div' });
       if (old && (old.upd || '') !== (r.base || '')) return out_({ ok: false, err: 'conflict', current: old });
       if (!old) { let n = Number(P.getProperty('NEXTID') || 1); p.id = n; P.setProperty('NEXTID', String(n + 1)); }
       p.upd = stamp; p.updBy = by;
@@ -89,10 +99,10 @@ function doPost(e) {
     }
     if (r.action === 'changePins') {
       if (role !== 'admin') return out_({ ok: false, err: 'admin' });
-      const nw = { ADMIN: r.admin, TEAM: r.team, VIEW: r.view }; const cur = { ADMIN: admin, TEAM: team, VIEW: view };
+      const nw = { ADMIN: r.admin, TEAM: r.team, VIEW: r.view, TMP: r.temp }; const cur = { ADMIN: admin, TEAM: team, VIEW: view, TMP: tmp };
       for (const k in nw) { if (nw[k]) { if (String(nw[k]).length < 4) return out_({ ok: false, err: 'pin' }); cur[k] = hash_(nw[k]); } }
-      if (cur.ADMIN === cur.TEAM || cur.ADMIN === cur.VIEW || cur.TEAM === cur.VIEW) return out_({ ok: false, err: 'same' });
-      for (const k in cur) P.setProperty(k, cur[k]);
+      const vals = Object.values(cur).filter(Boolean); if (new Set(vals).size !== vals.length) return out_({ ok: false, err: 'same' });
+      for (const k in cur) if (cur[k]) P.setProperty(k, cur[k]);
       log.appendRow([now, by, 'PINs', '', '', '', 'PINs changed: ' + Object.keys(nw).filter(k => nw[k]).join(', ')]);
       return out_({ ok: true });
     }
