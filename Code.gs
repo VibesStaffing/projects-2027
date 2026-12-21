@@ -9,6 +9,19 @@ function readTeam_() {
   const s = SS.getSheetByName('Team'); if (!s || s.getLastRow() < 2) return [];
   return s.getRange(2, 1, s.getLastRow() - 1, TH.length).getValues().filter(r => r[0]).map(r => ({ name: String(r[0]), div: String(r[1]), pos: String(r[2]), type: String(r[3] || 'Full time'), active: String(r[4]).toLowerCase() !== 'off' }));
 }
+function seen_(r, role, P) {
+  const by = String(r.by || '').slice(0, 60); if (!by) return;
+  const c = CacheService.getScriptCache(), now = Date.now();
+  c.put('p_' + by, JSON.stringify({ t: now, tab: String(r.tab || '').slice(0, 20), away: !!r.away, proj: String(r.proj || '').slice(0, 80), role: role }), 180);
+  if (!c.get('l_' + by)) { P.setProperty('ls_' + by, String(now)); c.put('l_' + by, '1', 300); }
+}
+function online_(P) {
+  const all = P.getProperties(), names = Object.keys(all).filter(k => k.indexOf('ls_') === 0).map(k => k.slice(3));
+  const got = names.length ? CacheService.getScriptCache().getAll(names.map(n => 'p_' + n)) : {};
+  const now = Date.now(), on = [], seen = {};
+  names.forEach(n => { seen[n] = Number(all['ls_' + n]) || 0; const v = got['p_' + n]; if (v) { try { const o = JSON.parse(v); if (now - o.t < 70000) { o.name = n; on.push(o); } seen[n] = Math.max(seen[n], o.t); } catch (e) {} } });
+  return { online: on, seen: seen, now: now };
+}
 function sheet_(name, head) {
   let s = SS.getSheetByName(name);
   if (!s) { s = SS.insertSheet(name); s.appendRow(head); s.setFrozenRows(1);
@@ -64,12 +77,15 @@ function doPost(e) {
     if (r.action === 'login' || (r.action === 'load' && !r.by)) return out_({ ok: true, role, needName: true, temps: temps.map(x => ({ name: x.name, div: x.div })) });
     me = temps.find(x => x.name === String(r.by || ''));
     if (!me) return out_({ ok: false, err: 'noaccess' });
+    if (r.action === 'load' || r.action === 'rev') seen_(r, role, P);
     if (r.action === 'load') return out_({ ok: true, role, div: me.div, rev: Number(P.getProperty('REV') || 0), projects: readAll_().filter(p => p.div === me.div), team: readTeam_() });
     if (r.action !== 'rev' && r.action !== 'save') return out_({ ok: false, err: 'admin' });
   }
   if (r.action === 'login') return out_({ ok: true, role });
-  if (r.action === 'rev') return out_({ ok: true, rev: Number(P.getProperty('REV') || 0) });
-  if (r.action === 'load') return out_({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_(), team: readTeam_() });
+  if ((r.action === 'rev' || r.action === 'load') && role !== 'temp') seen_(r, role, P);
+  const pres = role === 'admin' && (r.action === 'rev' || r.action === 'load') ? { pres: online_(P) } : {};
+  if (r.action === 'rev') return out_(Object.assign({ ok: true, rev: Number(P.getProperty('REV') || 0) }, pres));
+  if (r.action === 'load') return out_(Object.assign({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_(), team: readTeam_() }, pres));
   if (role === 'view') return out_({ ok: false, err: 'readonly' });
   const by = String(r.by || '').slice(0, 60);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
