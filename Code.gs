@@ -5,6 +5,15 @@ const SS = SpreadsheetApp.getActive();
 const PH = ['ID','Division','Status','Project name','Client','P.N','Show from','Show to','Projects in-charge','Project assistant','Vibes CPT','Last change','Changed by','Data (do not edit)'];
 const LH = ['Date & time','Changed by','Action','Project ID','Division','Project name','What changed'];
 const TH = ['Name','Division','Position','Type','Access'];
+const BH = ['Project ID','Rev','Rev date','Created by','Last saved','Saved by','Grand total (AED)','Client total (AED)','Vibes total (AED)','Reference No.','Signed status','Project name','Data (do not edit)'];
+const SIGNED_ = v => v === 'Yes' || v === 'Approved by email';
+function budRows_(id) {
+  const s = SS.getSheetByName('Budgets'); if (!s || s.getLastRow() < 2) return [];
+  const v = s.getRange(2, 1, s.getLastRow() - 1, BH.length).getValues(), out = [];
+  v.forEach((r, i) => { if (String(r[0]) === String(id)) { let d = {}; try { d = JSON.parse(r[12] || '{}'); } catch (e) {} out.push({ row: i + 2, rev: Number(r[1]), date: String(r[2]), by: String(r[3]), saved: String(r[4]), savedBy: String(r[5]), total: Number(r[6]) || 0, sig: String(r[10] || ''), data: d }); } });
+  return out.sort((a, b) => a.rev - b.rev);
+}
+function findProj_(id) { const s = sheet_('Projects', PH); const row = findRow_(s, id); if (row < 0) return null; return { s: s, row: row, p: JSON.parse(s.getRange(row, 14).getValue() || '{}') }; }
 function readTeam_() {
   const s = SS.getSheetByName('Team'); if (!s || s.getLastRow() < 2) return [];
   return s.getRange(2, 1, s.getLastRow() - 1, TH.length).getValues().filter(r => r[0]).map(r => ({ name: String(r[0]), div: String(r[1]), pos: String(r[2]), type: String(r[3] || 'Full time'), active: String(r[4]).toLowerCase() !== 'off' }));
@@ -79,13 +88,15 @@ function doPost(e) {
     if (!me) return out_({ ok: false, err: 'noaccess' });
     if (r.action === 'load' || r.action === 'rev') seen_(r, role, P);
     if (r.action === 'load') return out_({ ok: true, role, div: me.div, rev: Number(P.getProperty('REV') || 0), projects: readAll_().filter(p => p.div === me.div), team: readTeam_() });
-    if (r.action !== 'rev' && r.action !== 'save') return out_({ ok: false, err: 'admin' });
+    if (r.action !== 'rev' && r.action !== 'save' && r.action !== 'budgets' && r.action !== 'saveBudget') return out_({ ok: false, err: 'admin' });
+    if (r.action === 'budgets' || r.action === 'saveBudget') { const f = findProj_(r.id); if (!f || f.p.div !== me.div) return out_({ ok: false, err: 'div' }); }
   }
   if (r.action === 'login') return out_({ ok: true, role });
   if ((r.action === 'rev' || r.action === 'load') && role !== 'temp') seen_(r, role, P);
   const pres = role === 'admin' && (r.action === 'rev' || r.action === 'load') ? { pres: online_(P) } : {};
   if (r.action === 'rev') return out_(Object.assign({ ok: true, rev: Number(P.getProperty('REV') || 0) }, pres));
   if (r.action === 'load') return out_(Object.assign({ ok: true, role, rev: Number(P.getProperty('REV') || 0), projects: readAll_(), team: readTeam_() }, pres));
+  if (r.action === 'budgets') return out_({ ok: true, list: budRows_(r.id).map(x => { delete x.row; return x; }) });
   if (role === 'view') return out_({ ok: false, err: 'readonly' });
   const by = String(r.by || '').slice(0, 60);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -98,11 +109,39 @@ function doPost(e) {
       if (me && (p.div !== me.div || (old && old.div !== me.div))) return out_({ ok: false, err: 'div' });
       if (old && (old.upd || '') !== (r.base || '')) return out_({ ok: false, err: 'conflict', current: old });
       if (!old) { let n = Number(P.getProperty('NEXTID') || 1); p.id = n; P.setProperty('NEXTID', String(n + 1)); }
+      if (old && old.bud) p.bud = old.bud; else delete p.bud;
+      if (old && old.bud && (old.budget || '') !== (p.budget || '')) { const L = budRows_(p.id); if (L.length) SS.getSheetByName('Budgets').getRange(L[L.length - 1].row, 11).setValue(p.budget || 'No'); }
       p.upd = stamp; p.updBy = by;
       const what = String(r.what || (old ? 'Changed' : 'Created project')).slice(0, 500);
       p.history = (old && old.history ? old.history : []).concat([{ t: stamp.slice(0, 16), by: by, what: what }]).slice(-60);
       if (row > 0) s.getRange(row, 1, 1, PH.length).setValues([row_(p)]); else s.appendRow(row_(p));
       log.appendRow([now, by, old ? 'Edit' : 'New', p.id, p.div || '', p.name || '', what]);
+      return out_({ ok: true, project: p, rev: rev_(P) });
+    }
+    if (r.action === 'saveBudget') {
+      const f = findProj_(r.id); if (!f) return out_({ ok: false, err: 'missing' });
+      const p = f.p; if ((p.upd || '') !== (r.base || '')) return out_({ ok: false, err: 'conflict', current: p });
+      const data = r.budget || {}; const txt = JSON.stringify(data); if (txt.length > 45000) return out_({ ok: false, err: 'big' });
+      const bs = sheet_('Budgets', BH), L = budRows_(p.id), last = L[L.length - 1], num = v => Math.round((Number(v) || 0) * 100) / 100;
+      const today = Utilities.formatDate(now, 'Asia/Dubai', 'yyyy-MM-dd');
+      let rev;
+      if (r.mode === 'edit') {
+        if (!last || last.rev !== Number(r.rev)) return out_({ ok: false, err: 'revstale' });
+        if (SIGNED_(p.budget)) return out_({ ok: false, err: 'signed' });
+        rev = last.rev; bs.getRange(last.row, 5, 1, 9).setValues([[stamp, by, num(r.total), num(r.client), num(r.vibes), String(r.ref || ''), p.budget || 'No', p.name || '', txt]]);
+      } else {
+        rev = last ? last.rev + 1 : 0; if (rev !== Number(r.rev)) return out_({ ok: false, err: 'revstale' });
+        if (last) bs.getRange(last.row, 11).setValue(p.budget || 'No');
+        p.budget = 'No';
+        bs.appendRow([p.id, rev, "'" + today, by, stamp, by, num(r.total), num(r.client), num(r.vibes), String(r.ref || ''), 'No', p.name || '', txt]);
+      }
+      const first = r.mode === 'edit' ? last : { date: today, by: by };
+      p.bud = { rev: rev, total: num(r.total), client: num(r.client), vibes: num(r.vibes), ref: String(r.ref || ''), date: first.date, by: first.by };
+      p.upd = stamp; p.updBy = by;
+      const what = String(r.what || 'Budget saved').slice(0, 300);
+      p.history = (p.history || []).concat([{ t: stamp.slice(0, 16), by: by, what: what }]).slice(-60);
+      f.s.getRange(f.row, 1, 1, PH.length).setValues([row_(p)]);
+      log.appendRow([now, by, 'Budget', p.id, p.div || '', p.name || '', what + ' (AED ' + num(r.total) + ')']);
       return out_({ ok: true, project: p, rev: rev_(P) });
     }
     if (r.action === 'delete') {
