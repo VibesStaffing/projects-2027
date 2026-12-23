@@ -832,7 +832,7 @@ function bDraw(){const {b,p,rev,meta}=BUD;const h=b.hdr;const prep=meta?meta.by:
  <label class="bh"><span>Rev No.</span><input value="${rev}" disabled></label><label class="bh"><span>Rev Date</span><input value="${bDMY(rd)}" disabled></label>${H('events','Event Dates')}<label class="bh"><span>Reference No.</span><input id="bRefIn" value="${esc(bRef(h.pno,rev))}" disabled></label></div>
  <div class="hint">Filled in from the project. You can change any of these for this revision. "Reload from project" brings back the project's current details.</div></div>`;
  s+=bSide('c','Under Client Cost','Staffing')+bSide('v','Under Vibes Cost','Back Up Staff & Support Team');
- s+=`<div class="bcard bsum"><div><span>Total under client cost</span><b data-bt="c.tot"></b></div><div><span>Total under Vibes cost</span><b data-bt="v.tot"></b></div><div class="g"><span>Grand total Vibes + Client cost</span><b data-bt="grand"></b></div><div class="bprep">Prepared by: <b>${esc(prep)}</b> · Approved and signed by: <i>signed on the printed copy</i></div></div>`;
+ s+=`<div class="bcard bsum"><div><span>Total under client cost</span><b data-bt="c.tot"></b></div><div><span>Total under Vibes cost</span><b data-bt="v.tot"></b></div><div class="g"><span>Grand total Vibes + Client cost</span><b data-bt="grand"></b></div><div class="bprep">Prepared by: <b>${esc(prep)}</b> · Approved and signed by: <b>Samir Haidar</b> (signature on the printed copy)</div></div>`;
  const B=$('bBody');B.innerHTML=s;
  B.querySelectorAll('[data-bp]').forEach(el=>el.addEventListener('input',()=>{const ks=el.dataset.bp.split('.');let o=BUD.b;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=el.value;BUD.dirty=true;if(el.dataset.bp==='hdr.pno')$('bRefIn').value=bRef(el.value,BUD.rev);bTot()}));
  B.querySelectorAll('[data-badd]').forEach(x=>x.onclick=()=>{const[sd,k]=x.dataset.badd.split('.');BUD.b[sd][k].push({});BUD.dirty=true;bKeep(()=>bDraw())});
@@ -902,8 +902,8 @@ function bGrid(p,x,list){const b=x.data,h=b.hdr,c=bCalc(b),rows=[];let r=5;const
  add([C(0,'Grand Total Vibes + Client Cost','gt',{cs:9}),C(9,c.grand,'gtn',{fmt:'m',fm:`${A(9,cr)}+${A(9,vr)}`}),C(10,'AED','gt')],24);
  add([C(0,'',null,{cs:11})],8);
  add([C(0,'Prepared By','hd2',{cs:5}),C(5,'Approved and Signed By','hd2',{cs:6})],20);
- add([C(0,'Name: '+(x.by||''),'sig',{cs:5}),C(5,'Name:','sig',{cs:6})],20);
- add([C(0,'Date: '+bDMY(x.date),'sig',{cs:5}),C(5,'Date:','sig',{cs:6})],20);
+ add([C(0,'Name: '+(x.by||''),'sig',{cs:5}),C(5,'Name: Samir Haidar','sig',{cs:6})],20);
+ add([C(0,'Date: '+bDMY(x.date),'sig',{cs:5}),C(5,'Date: '+bDMY(x.date),'sig',{cs:6})],20);
  add([C(0,'Signature:','sig',{cs:5}),C(5,'Signature:','sig',{cs:6})],44);
  add([C(0,`Budget status in Vibes Projects: ${bSigOf(p,x,list)} · Exported ${bDMY(dk(new Date()))} by ${ME}`,'note',{cs:11})],14);
  const est=rows.reduce((a,x)=>a+x.ht,0)*0.33;return {rows,last:r-1,vStart,split:est>262}}
