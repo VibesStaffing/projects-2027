@@ -406,7 +406,8 @@ let viewStart=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),customRange=null,
 const fmtR=r=>fmt(dk(r.start))+' – '+fmt(dk(r.end));
 function listFiltered(){const L=filtered();if(!listRange)return L;return L.filter(p=>{const r=pr(p);if(!(r.vs<=listRange.end&&r.ve>=listRange.start))return false;return !r.multi||showsIn(p,dk(listRange.start),dk(listRange.end))||r.tol.concat(r.tos,r.bu).some(d=>d>=listRange.start&&d<=listRange.end)})}
 const MSV={};
-function msOptions(k){const vis=P.filter(p=>visibleDivs().includes(p.div));
+function msOptions(k){const _r=msOptions0(k);return Array.isArray(_r)?_r.slice().sort((a,b)=>String(a).localeCompare(String(b),'en',{sensitivity:'base',numeric:true})):_r}
+function msOptions0(k){const vis=P.filter(p=>visibleDivs().includes(p.div));
  if(k==='div')return visibleDivs();if(k==='st')return STATUSES;if(k==='mgr')return [...new Set(vis.flatMap(p=>p.mgr))].sort();if(k==='asst')return [...new Set(vis.flatMap(p=>p.asst))].sort();
  if(k==='venue')return [...new Set(vis.map(p=>p.venue).filter(Boolean))].sort();if(k==='co')return [...new Set(vis.map(p=>p.client).filter(Boolean))].sort()}
 function buildMS(){document.querySelectorAll('#shared [data-ms]').forEach(w=>{const k=w.dataset.ms,all=w.dataset.all,opts=msOptions(k);MSV[k]=(MSV[k]||[]).filter(v=>opts.includes(v));
@@ -1007,6 +1008,22 @@ async function bPdf(p,x,list){try{await ldS('https://cdnjs.cloudflare.com/ajax/l
 
 $('newBtn').onclick=()=>openForm(null);
 boot();
+
+/* every dropdown A to Z (placeholders/"All…" stay first, "Other" last; months keep calendar order) */
+(function(){const C=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+ const first=o=>{const v=o.value,t=o.textContent.trim();return v===''||v==='ALL'||/^(All|Select|Choose)\b/i.test(t)||/^Full team\b/.test(t)||/^Me · /.test(t)};
+ const pin=o=>first(o)||o.value.startsWith('div:');
+ const last=o=>/^Other\b/i.test(o.textContent.trim())||o.value==='__o';
+ const sortKids=(par,kids)=>{const top=kids.filter(pin),end=kids.filter(o=>!pin(o)&&last(o)),mid=kids.filter(o=>!pin(o)&&!last(o));
+  top.sort((a,b)=>(first(a)?0:1)-(first(b)?0:1)||(!first(a)&&!first(b)?C.compare(a.textContent,b.textContent):0));
+  mid.sort((a,b)=>C.compare(a.textContent.trim(),b.textContent.trim()));[...top,...mid,...end].forEach(o=>par.appendChild(o))};
+ const az=s=>{if(s.hasAttribute('data-noaz'))return;const key=s.innerHTML;if(s._az===key)return;const v=s.value,i=s.selectedIndex;
+  const kids=[...s.children];const groups=kids.filter(k=>k.tagName==='OPTGROUP');
+  if(groups.length){const loose=kids.filter(k=>k.tagName==='OPTION');groups.forEach(g=>sortKids(g,[...g.children]));const gl=groups.filter(g=>!/Temporary|HR|view only/i.test(g.label)),gr=groups.filter(g=>/Temporary|HR|view only/i.test(g.label));gl.sort((a,b)=>C.compare(a.label,b.label));sortKids(s,loose);[...gl,...gr].forEach(g=>s.appendChild(g))}
+  else sortKids(s,kids);
+  if(i>=0)s.value=v;s._az=s.innerHTML};
+ const run=()=>document.querySelectorAll('select').forEach(az);let q=0;
+ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 </body>
 </html>
