@@ -282,7 +282,7 @@ let ALLTEAM=Object.values(TEAM).flat();let TEAMLIST=[];const TDIVS=['Director','
 const TPOS={"Samir Haidar": "Director, Project Delivery", "Fady Ghaly": "TA Assistant", "Elena Nechushkina": "Manager, Hostess & Models", "Joanna Tirones": "Project Coordinator", "Sarah Saleem": "Project Assistant", "Nasreen Nazeem Abdul Raheem": "Project Assistant", "Faisal Khurshid Ali": "Manager, Event Staffing", "Katrina Ramos": "Project Lead", "Sami Abdelaal": "Project Specialist", "Maryam Qasim": "Project Specialist", "Abeer Alam": "Project Assistant", "Hassan Khawar": "Project Assistant", "Ahmad Saaydoun": "Project Specialist", "Fabian Cotter": "Project Specialist", "Ali Zaghir": "Project Coordinator", "Zaid Almatloob": "Manager, Event Staffing", "Alaa Abdulkhalik": "Project Lead", "Julie Ann Turalde": "Project Coordinator"};const seedTeam=()=>Object.entries(TEAM).flatMap(([d,ns])=>ns.map(n=>({name:n,div:d,pos:TPOS[n]||'',type:'Full time',active:true})));
 function applyTeam(list){TEAMLIST=list&&list.length?list:seedTeam();ALLTEAM=TEAMLIST.filter(x=>x.active).map(x=>x.name)}applyTeam([]);
 const CPTS=['Imran','Khater','Leo','Mary','Rebecca','Sarah','Valentine','Zunair'];
-const STATUSES=['Not started','Working on it','Costing / CPT','Ongoing','Completed','Cancelled'];
+const STATUSES=['Cancelled','Completed','Costing / CPT','Not started','Ongoing','To create group','Waiting for selection','Working on it'];
 const CITIES=['Abu Dhabi','Al Ain','Al Dhafra','Dubai','Sharjah','Ajman','RAK','Fujairah','Umm Al Quwain','Doha (Qatar)','Riyadh (KSA)','Other'];
 const YN=['Yes','No','N/A','TBC'];const CONTR=['Yes','No','N/A','Received signed'];const BUDG=['Yes','No','Pending','Approved by email'];
 const PAYS=['5 working days after event','15 days after event','30 days after event','End of each month','5 days after monthly cycle','Advance payment','Other'];
@@ -513,7 +513,7 @@ $('xpGo').onclick=async()=>{if(typeof ExcelJS==='undefined'){toast('Excel librar
  ws.views=[{state:'frozen',xSplit:2,ySplit:5}];
  const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf])),el=document.createElement('a');el.href=url;el.download='Vibes_Calendar_'+$('xpFrom').value+'_to_'+$('xpTo').value+'.xlsx';document.body.appendChild(el);el.click();el.remove();URL.revokeObjectURL(url);$('xpPanel').classList.remove('open')};
 /* ===== Projects: long rows by division ===== */
-const STC={'Not started':'#95a5a6','Working on it':'#3498db','Costing / CPT':'#8e44ad','Ongoing':'#27ae60','Completed':'#1a1a2e','Cancelled':'#c0392b'};
+const STC={'Waiting for selection':'#f39c12','To create group':'#16a085','Not started':'#95a5a6','Working on it':'#3498db','Costing / CPT':'#8e44ad','Ongoing':'#27ae60','Completed':'#1a1a2e','Cancelled':'#c0392b'};
 const stChip=s=>`<span class="st-chip" style="background:${STC[s]||'#888'}">${esc(s)}</span>`;
 const PCOLS=[['Info',p=>badge(check(p))],['Missing',p=>esc(check(p).miss.map(m=>m.l).join(', '))],['P.N',p=>esc(p.pno)],['Category code',p=>esc(p.cat)],
  ['Projects in-charge',p=>esc(p.mgr.join(', '))],['Project assistant',p=>esc(p.asst.join(', '))],['Vibes CPT in-charge',p=>esc(p.cpt)],['Client contact',p=>esc(p.contactName)],['Contact number',p=>esc(p.contactNo)],['City',p=>esc(p.city)],['Venue',p=>esc(p.venue)],
