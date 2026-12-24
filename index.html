@@ -878,7 +878,7 @@ $('bhX').onclick=()=>$('bhDlg').classList.remove('show');
 /* ---- export layout (one grid used for both Excel and PDF) ---- */
 const BCOLW=[22,8,20,9,10,11,16,12,13,15,18];
 function bGrid(p,x,list){const b=x.data,h=b.hdr,c=bCalc(b),rows=[];let r=5;const L='ABCDEFGHIJK';const A=(col,row)=>L[col]+row;
- const add=(cells,ht)=>{rows.push({r,cells,ht});r++};const C=(c0,v,st,o={})=>Object.assign({c:c0,v,st},o);
+ const add=(cells,ht)=>{rows.push({r,cells,ht:Math.max(9,Math.round(ht*0.8))});r++};const C=(c0,v,st,o={})=>Object.assign({c:c0,v,st},o);
  const hp=[['Client',h.client,'Timings',h.timings],['Project Name',h.name,'Location',h.loc],['Project No.',h.pno,'Training',h.training],['Number of staff',h.staff,'Due Date',h.due],['Rev No.',String(x.rev),'Rev Date',bDMY(x.date)],['Event Dates',h.events,'Reference No.',bRef(h.pno,x.rev)]];
  hp.forEach(([a,av,f,fv])=>add([C(0,a,'lab'),C(1,av||'N/A','val',{cs:4}),C(5,f,'lab',{cs:2}),C(7,fv||'N/A','val',{cs:4})],18));
  let vStart=0;const side=(sd,title,stLab)=>{const x2=b[sd];if(sd==='v')vStart=r;add([C(0,title,'band',{cs:11})],22);if(sd==='v')add([C(0,'Staffing','sub',{cs:11})],18);
@@ -906,17 +906,17 @@ function bGrid(p,x,list){const b=x.data,h=b.hdr,c=bCalc(b),rows=[];let r=5;const
  add([C(0,'Date: '+bDMY(x.date),'sig',{cs:5}),C(5,'Date: '+bDMY(x.date),'sig',{cs:6})],20);
  add([C(0,'Signature:','sig',{cs:5}),C(5,'Signature:','sig',{cs:6})],44);
  add([C(0,`Budget status in Vibes Projects: ${bSigOf(p,x,list)} · Exported ${bDMY(dk(new Date()))} by ${ME}`,'note',{cs:11})],14);
- const est=rows.reduce((a,x)=>a+x.ht,0)*0.33;return {rows,last:r-1,vStart,split:est>262}}
+ const tot=rows.reduce((a,x)=>a+x.ht,0)+34;return {rows,last:r-1,vStart,one:tot<=1040}}
 const BSTY={lab:{b:1,fill:'F2F2F2'},val:{},band:{b:1,fill:'0B0B0B',col:'FFFFFF',sz:12,al:'center'},sub:{b:1,fill:'283338',col:'FFFFFF',al:'center'},hd:{b:1,fill:'E9E9EB',sz:7.5,al:'center',wrap:1},hd2:{b:1,fill:'E9E9EB',al:'center'},blk:{b:1,fill:'F7F7F8',al:'center',wrap:1},cell:{wrap:1},na:{col:'9AA0A4',al:'center'},num:{al:'right'},tot:{b:1,fill:'F0F0F2',al:'right'},totn:{b:1,fill:'F0F0F2',al:'right'},big:{b:1,fill:'DDDDE2',sz:11,al:'right'},bign:{b:1,fill:'DDDDE2',sz:11,al:'right'},gt:{b:1,fill:'0B0B0B',col:'FFFFFF',sz:12,al:'right'},gtn:{b:1,fill:'0B0B0B',col:'BAFF00',sz:12,al:'right'},sig:{al:'left',va:'top'},note:{col:'6B7378',sz:8,it:1,noBorder:1}};
 function bFile(p,x,ext){return `Budget_${String(x.data.hdr.pno||p.pno||p.id).replace(/\W+/g,'')}_${String(p.name||'').replace(/[^\w]+/g,'_').slice(0,40)}_Rev${x.rev}.${ext}`}
 function bDl(blob,name){const url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 async function bXlsx(p,x,list){if(typeof ExcelJS==='undefined'){toast('Excel library not loaded');return}
  const g=bGrid(p,x,list);const wb=new ExcelJS.Workbook();wb.creator='Vibes Projects 2027';const ws=wb.addWorksheet('Budget Sheet',{views:[{showGridLines:false}]});
  BCOLW.forEach((w,i)=>ws.getColumn(i+1).width=w);
- const img=wb.addImage({base64:BLOGO.split(',')[1],extension:'png'});ws.addImage(img,{tl:{col:0.1,row:0.3},ext:{width:180,height:30}});
+ const img=wb.addImage({base64:BLOGO.split(',')[1],extension:'png'});ws.addImage(img,{tl:{col:0.1,row:0.2},ext:{width:150,height:25}});
  ws.mergeCells('D1:H3');const t=ws.getCell('D1');t.value='BUDGET';t.font={bold:true,size:18};t.alignment={horizontal:'center',vertical:'middle'};
  ws.mergeCells('I1:K3');const f=ws.getCell('I1');f.value='VE/PR/FRM/013 - REV 1';f.font={size:9,color:{argb:'FF6B7378'}};f.alignment={horizontal:'right',vertical:'middle'};
- [1,2,3].forEach(i=>ws.getRow(i).height=14);ws.getRow(4).height=6;
+ [1,2,3].forEach(i=>ws.getRow(i).height=10);ws.getRow(4).height=4;
  const thin={style:'thin',color:{argb:'FF8A8F93'}};const BOR={top:thin,left:thin,bottom:thin,right:thin};
  g.rows.forEach(row=>{ws.getRow(row.r).height=row.ht;row.cells.forEach(cl=>{const cs=cl.cs||1,rs=cl.rs||1;const a=ws.getCell(row.r,cl.c+1);
    if(cs>1||rs>1)ws.mergeCells(row.r,cl.c+1,row.r+rs-1,cl.c+cs);
@@ -925,22 +925,27 @@ async function bXlsx(p,x,list){if(typeof ExcelJS==='undefined'){toast('Excel lib
    a.alignment={horizontal:s.al||(typeof cl.v==='number'?'right':'left'),vertical:s.va||'middle',wrapText:!!s.wrap||cl.st==='cell',indent:(s.al==='center')?0:1};
    if(cl.fmt==='m')a.numFmt='#,##0.00';else if(cl.fmt==='q')a.numFmt='#,##0.##';
    if(cl.st&&!s.noBorder)for(let i=0;i<rs;i++)for(let j=0;j<cs;j++){const z=ws.getCell(row.r+i,cl.c+1+j);z.border=BOR;if(s.fill)z.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+s.fill}}}})});
- if(g.split)ws.getRow(g.vStart-1).addPageBreak();ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:0.4,right:0.4,top:0.5,bottom:0.6,header:0.2,footer:0.25},printArea:'A1:K'+g.last};
+ if(!g.one)ws.getRow(g.vStart-1).addPageBreak();ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:g.one?1:0,horizontalCentered:true,margins:{left:0.3,right:0.3,top:0.35,bottom:0.45,header:0.15,footer:0.2},printArea:'A1:K'+g.last};
  ws.headerFooter={oddFooter:'&L&"Arial"&8'+BFORM+'&R&"Arial"&8Page &P of &N'};
  const buf=await wb.xlsx.writeBuffer();bDl(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),bFile(p,x,'xlsx'))}
 async function bPdf(p,x,list){try{await ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}catch(e){toast('PDF library could not load');return}
- const g=bGrid(p,x,list);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const W=210,M=10,tw=W-2*M,sum=BCOLW.reduce((a,b)=>a+b,0);
+ const g=bGrid(p,x,list);const {jsPDF}=window.jspdf;const W=210,M=9,tw=W-2*M,sum=BCOLW.reduce((a,b)=>a+b,0);
  const colStyles={};BCOLW.forEach((w,i)=>colStyles[i]={cellWidth:w/sum*tw});
  const rgb=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
- const cover={};const mk=row=>{const out=[];const at={};row.cells.forEach(cl=>at[cl.c]=cl);for(let col=0;col<11;col++){if(cover[row.r+':'+col])continue;const cl=at[col];
-   if(!cl){out.push({content:'',styles:{lineWidth:0}});continue}const cs=cl.cs||1,rs=cl.rs||1;for(let i=0;i<rs;i++)for(let j=0;j<cs;j++)if(i||j)cover[(row.r+i)+':'+(col+j)]=1;
+ const build=(fk,pad,mh,split)=>{const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const cover={};
+  const mk=row=>{const out=[];const at={};row.cells.forEach(cl=>at[cl.c]=cl);for(let col=0;col<11;col++){if(cover[row.r+':'+col])continue;const cl=at[col];
+   if(!cl){out.push({content:'',styles:{lineWidth:0,minCellHeight:row.ht*mh}});continue}const cs=cl.cs||1,rs=cl.rs||1;for(let i=0;i<rs;i++)for(let j=0;j<cs;j++)if(i||j)cover[(row.r+i)+':'+(col+j)]=1;
    const s=BSTY[cl.st]||{};let v=cl.v;if(typeof v==='number')v=cl.fmt==='q'?String(Math.round(v*100)/100):bMoney(v);
-   out.push({content:v??'',colSpan:cs,rowSpan:rs,styles:{fontStyle:(s.b||cl.b)?(s.it?'bolditalic':'bold'):(s.it?'italic':'normal'),fontSize:(s.sz||9)*0.78,textColor:rgb(s.col||'0B0B0B'),fillColor:s.fill?rgb(s.fill):false,halign:s.al||(typeof cl.v==='number'?'right':'left'),valign:s.va||'middle',lineWidth:cl.st&&!s.noBorder?0.15:0,minCellHeight:row.ht*0.33}});col+=cs-1}
-  return out};const body1=g.rows.filter(x=>x.r<g.vStart).map(mk),body2=g.rows.filter(x=>x.r>=g.vStart).map(mk);
- const head=()=>{doc.addImage(BLOGO,'PNG',M,7,42,7,'vlogo','FAST');doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(11,11,11);doc.text('BUDGET',W/2,12.5,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(107,115,120);doc.text('VE/PR/FRM/013 - REV 1',W-M,12.5,{align:'right'})};
- const opt={margin:{left:M,right:M,top:19,bottom:14},theme:'grid',styles:{font:'helvetica',cellPadding:{top:0.9,bottom:0.9,left:1.2,right:1.2},lineColor:[138,143,147],overflow:'linebreak'},columnStyles:colStyles,rowPageBreak:'avoid',didDrawPage:()=>head()};
- if(g.split){doc.autoTable(Object.assign({body:body1,startY:19},opt));doc.addPage();doc.autoTable(Object.assign({body:body2,startY:19},opt))}else doc.autoTable(Object.assign({body:body1.concat(body2),startY:19},opt));
- const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(107,115,120);doc.text(BFORM,M,290);doc.text(`Page ${i} of ${n}`,W-M,290,{align:'right'})}
+   out.push({content:v??'',colSpan:cs,rowSpan:rs,styles:{fontStyle:(s.b||cl.b)?(s.it?'bolditalic':'bold'):(s.it?'italic':'normal'),fontSize:(s.sz||9)*fk,textColor:rgb(s.col||'0B0B0B'),fillColor:s.fill?rgb(s.fill):false,halign:s.al||(typeof cl.v==='number'?'right':'left'),valign:s.va||'middle',lineWidth:cl.st&&!s.noBorder?0.15:0,minCellHeight:row.ht*mh}});col+=cs-1}
+   return out};
+  const body1=g.rows.filter(x=>x.r<g.vStart).map(mk),body2=g.rows.filter(x=>x.r>=g.vStart).map(mk);
+  const head=()=>{doc.addImage(BLOGO,'PNG',M,6,36,6,'vlogo','FAST');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(11,11,11);doc.text('BUDGET',W/2,10.5,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,115,120);doc.text('VE/PR/FRM/013 - REV 1',W-M,10.5,{align:'right'})};
+  const opt={margin:{left:M,right:M,top:15,bottom:11},theme:'grid',styles:{font:'helvetica',cellPadding:{top:pad,bottom:pad,left:1.1,right:1.1},lineColor:[138,143,147],overflow:'linebreak'},columnStyles:colStyles,rowPageBreak:'avoid',didDrawPage:()=>head()};
+  if(split){doc.autoTable(Object.assign({body:body1,startY:15},opt));doc.addPage();doc.autoTable(Object.assign({body:body2,startY:15},opt))}else doc.autoTable(Object.assign({body:body1.concat(body2),startY:15},opt));
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,115,120);doc.text(BFORM,M,291);doc.text(`Page ${i} of ${n}`,W-M,291,{align:'right'})}
+  return doc};
+ /* one page if at all possible: normal size, then a tighter size; only big budgets go to 2+ pages (break before Vibes cost) */
+ let doc=build(0.76,0.55,0.3,false);if(doc.getNumberOfPages()>1)doc=build(0.68,0.3,0.26,false);if(doc.getNumberOfPages()>1)doc=build(0.76,0.55,0.3,true);
  doc.save(bFile(p,x,'pdf'))}
 
 $('newBtn').onclick=()=>openForm(null);
