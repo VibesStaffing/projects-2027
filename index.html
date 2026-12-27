@@ -207,7 +207,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
 <header><div class="wrap">
  <div class="hd">
   <div class="brand"><div class="mark">V</div><div><h1>Vibes Projects 2027</h1><p>Project Delivery · Samir@vibes.ae</p></div></div>
-  <div class="who"><span>Signed in as <b id="meName">-</b></span><span class="acc" id="meAcc"></span><button id="teamBtn" hidden>Team list</button><span class="onw"><button id="onBtn" class="onb" hidden title="Who is in the app now (only you can see this)"><i></i><span id="onN">0</span> online</button><div id="onPop" class="onpop" hidden></div></span><button id="switchBtn">Switch</button><button class="newbtn" id="newBtn">+ New project</button></div>
+  <div class="who"><span>Signed in as <b id="meName">-</b></span><span class="acc" id="meAcc"></span><button id="teamBtn" hidden>Team list</button><span id="vaOnWrap"></span><button id="switchBtn">Switch</button><button class="newbtn" id="newBtn">+ New project</button></div>
  </div>
  <nav class="tabs" id="tabs"><button data-v="cal" aria-selected="true">Calendar</button><button data-v="list" aria-selected="false">Projects</button><button data-v="dash" aria-selected="false">Dashboard</button><button data-v="miss" aria-selected="false">Missing info <span id="missCount"></span></button><button data-v="rep" aria-selected="false">Reports</button><button data-v="set" aria-selected="false" id="setTab" hidden>Settings</button></nav>
 </div></header>
@@ -245,6 +245,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
  <div id="tmBody"></div>
  <div class="tadd"><b>Add a person</b><input id="tmName" placeholder="Full name"><select id="tmDiv"></select><input id="tmPos" placeholder="Position (optional)"><select id="tmType"><option>Full time</option><option>Temporary</option></select><button id="tmAdd">Add</button></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="tmCancel">Undo changes</button><button class="save" id="tmSave">Save team list</button></div></div></div>
+<div id="vaHistWrap"></div>
 </section>
  <section id="v-rep" hidden><div class="card rbar"><div class="card-b"><label>Report<select id="rType"><option value="day">Projects list (day or period)</option><option value="ctf">Costings to Finance</option><option value="fin">Finance workload</option><option value="cost">Costing follow-up</option><option value="pay">Payments due</option><option value="team">Team workload</option></select></label><label><span id="rFromL">From</span><input type="date" id="rFrom"></label><label id="rToW">To<input type="date" id="rTo"></label><span class="rq-btns" id="rDayB" hidden><button data-rd="day" class="rdaily">Daily</button><button data-rd="0">Today</button><button data-rd="1">Tomorrow</button></span><span class="rq-btns" id="rRngB"><button data-rp="w0">This week</button><button data-rp="w1">Next week</button><button data-rp="m0">This month</button><button data-rp="m1">Next month</button><button data-rp="q">This quarter</button><button data-rp="y">Year 2027</button></span></div><div class="rnote" id="rNote"></div></div><div id="rOut"></div></section>
 </main>
@@ -271,6 +272,126 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
 </div>
 <div class="toast" id="toast"></div>
 
+<script>
+/* ===== Vibes shared: online button + activity history (same in all Vibes apps) ===== */
+(function(){
+const V=window.VA={};
+const rnd=()=>Math.random().toString(36).slice(2);
+V.sid=(Date.now().toString(36)+rnd()+rnd()).replace(/[^a-z0-9]/g,'').slice(0,24);
+V.dev=/iPad|Tablet/i.test(navigator.userAgent)?'Tablet':/iPhone|Android|Mobile/i.test(navigator.userAgent)?'Phone':'Laptop / PC';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=`
+.va-onw{position:relative;display:inline-flex;font-family:inherit}
+.va-onb{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#baff00;font:600 13px/1 inherit;cursor:pointer;min-height:0}
+.va-onb[hidden]{display:none}
+.va-onb:hover{border-color:#baff00}
+.va-onb i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.va-onb.none i{background:#6b7280;box-shadow:none}
+.va-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:999;background:#fff;color:#111;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:330px;max-height:70vh;overflow:auto;padding:12px 14px;text-align:left;font-weight:400;font-size:13px}
+.va-pop[hidden]{display:none}
+.va-h{font-weight:700;font-size:14px;margin:2px 0 6px}
+.va-h2{font-weight:700;font-size:12px;color:#6b7378;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+.va-r{padding:7px 0;border-top:1px solid #eee;line-height:1.35}
+.va-r b{color:#111}
+.va-role{margin-left:6px;font-size:11px;color:#666;border:1px solid #ddd;border-radius:999px;padding:1px 7px}
+.va-w{font-size:12px;color:#555;margin:2px 0 0 16px}
+.va-ls{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #f0f0f0}
+.va-ls span{color:#6b7378;white-space:nowrap}
+.va-e{color:#666;padding:6px 0}
+.va-f{font-size:11px;color:#888;border-top:1px solid #eee;padding-top:6px;margin-top:6px}
+.va-d{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c4c4cc;margin-right:6px;vertical-align:middle}
+.va-d.on{background:#22c55e}.va-d.aw{background:#f59e0b}
+.va-card{background:#fff;border:1px solid #e4e6e7;border-radius:14px;padding:18px 20px;margin:14px 0;color:#0b0b0b;font-size:14px}
+.va-card h2{margin:0 0 4px;font-size:19px}
+.va-card .va-sub{color:#6b7378;margin:0 0 12px;font-size:13.5px}
+.va-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
+.va-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#6b7378}
+.va-bar select,.va-bar input{height:38px;border:1px solid #e4e6e7;border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#0b0b0b;min-width:0}
+.va-btn{height:38px;border:1px solid #e4e6e7;background:#fff;border-radius:10px;padding:0 14px;font:600 13.5px inherit;cursor:pointer;color:#0b0b0b;min-height:0}
+.va-btn.pu{background:#ce00ff;border-color:#ce00ff;color:#fff}
+.va-btn.sm{height:30px;padding:0 10px;font-size:12.5px}
+.va-btn:hover{border-color:#ce00ff}
+.va-sum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.va-chip{background:#f4f4f2;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.va-tw{overflow:auto;max-height:65vh;border:1px solid #e4e6e7;border-radius:10px}
+.va-t{width:100%;border-collapse:collapse;font-size:13px}
+.va-t th{position:sticky;top:0;background:#0b0b0b;color:#fff;text-align:left;padding:9px 10px;font-weight:600;white-space:nowrap;border-bottom:2px solid #ce00ff}
+.va-t td{padding:8px 10px;border-top:1px solid #eef0f1;vertical-align:top}
+.va-t tr.va-day td{background:#f4f4f2;font-weight:700;font-size:12.5px}
+.va-t td.va-n{white-space:nowrap}
+.va-what{white-space:pre-wrap;background:#fbf5ff;border-left:3px solid #ce00ff;padding:8px 10px;font-size:12.5px;color:#283338}
+.va-tag{display:inline-block;font-size:11px;border:1px solid #ddd;border-radius:999px;padding:1px 7px;color:#555}
+`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function ago(ms){const m=Math.round(ms/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=new Date(Date.now()-ms);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+V.ago=ago;
+/* ---- Online button ---- */
+V.onlineHTML='<span class="va-onw"><button class="va-onb none" id="vaOnB" hidden title="Who is in the app now (only you can see this)"><i></i><span id="vaOnN">0 online</span></button><div class="va-pop" id="vaPop" hidden></div></span>';
+let OPT={};
+V.initOnline=function(opt){OPT=opt||{};const b=document.getElementById('vaOnB');if(!b)return;b.onclick=e=>{e.stopPropagation();const p=document.getElementById('vaPop');p.hidden=!p.hidden};
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.va-onw')){const p=document.getElementById('vaPop');if(p)p.hidden=true}})};
+V.hideOnline=function(){const b=document.getElementById('vaOnB'),p=document.getElementById('vaPop');if(b)b.hidden=true;if(p)p.hidden=true};
+V.isOn=function(pres,n){return !!(pres&&pres.online&&pres.online.some(o=>o.name===n&&pres.now-o.t<70000))};
+V.lastSeen=function(pres,n){if(!pres)return'';if(V.isOn(pres,n))return'Online now';const t=pres.seen&&pres.seen[n];return t?'Last seen '+ago(pres.now-t):'Never opened'};
+V.setPres=function(p){const b=document.getElementById('vaOnB');if(!b||!p)return;const me=OPT.me?OPT.me():'';const tabs=OPT.tabs||{},roles=OPT.roles||{};
+ const ot=p.online.filter(o=>o.name!==me),on=ot.filter(o=>!o.away),aw=ot.length-on.length;b.hidden=false;b.classList.toggle('none',!on.length);
+ document.getElementById('vaOnN').textContent=on.length+' online'+(aw?' · '+aw+' away':'');
+ const row=o=>`<div class="va-r"><span class="va-d ${o.away?'aw':'on'}"></span><b>${esc(o.name)}</b>${roles[o.role]?`<span class="va-role">${esc(roles[o.role])}</span>`:''}<div class="va-w">${o.away?'Away (app open in the background)':o.proj?'Editing: '+esc(o.proj):esc(tabs[o.tab]||o.tab||'In the app')}</div></div>`;
+ const names=(OPT.names?OPT.names():[]).concat(Object.keys(p.seen||{})).filter((n,i,a)=>n&&a.indexOf(n)===i&&n!==me&&!ot.some(o=>o.name===n));
+ names.sort((a,c)=>((p.seen[c]||0)-(p.seen[a]||0))||a.localeCompare(c));
+ document.getElementById('vaPop').innerHTML='<div class="va-h">In the app now</div>'+(ot.length?ot.sort((a,c)=>a.away-c.away||a.name.localeCompare(c.name)).map(row).join(''):'<div class="va-e">Nobody else is in the app right now.</div>')+
+  (names.length?'<div class="va-h2">Last seen</div>'+names.map(n=>`<div class="va-ls"><b>${esc(n)}</b><span>${p.seen[n]?ago(p.now-p.seen[n]):'Never opened'}</span></div>`).join(''):'')+
+  '<div class="va-f">Only you can see this · updates every 20 seconds · full history in Settings</div>';
+ if(OPT.after)try{OPT.after(p)}catch(e){}};
+/* ---- Activity history card (Settings) ---- */
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fd=s=>{const[y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return WD[x.getDay()]+' '+d+' '+MS[m-1]+' '+y};
+const dur=m=>m<1?'< 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'');
+let H={rows:[],opt:{}};
+V.historyHTML=function(){return `<div class="va-card" id="vaHist"><h2>Activity history</h2><p class="va-sub">Every visit to this app: who opened it, when, for how long, on which device, which pages they used and what they changed. Saved permanently. Only you can see this.</p>
+<div class="va-bar"><label>Person<select id="vaHP"><option value="">Everyone</option></select></label><label>From<input type="date" id="vaHF"></label><label>To<input type="date" id="vaHT"></label>
+<button class="va-btn" data-vaq="0">Today</button><button class="va-btn" data-vaq="6">Last 7 days</button><button class="va-btn" data-vaq="29">Last 30 days</button><button class="va-btn pu" id="vaHGo">Show</button><button class="va-btn" id="vaHX">Export Excel</button></div>
+<div id="vaHOut"><div class="va-e">Loading…</div></div></div>`};
+V.initHistory=function(opt){H.opt=opt;const $=id=>document.getElementById(id);if(!$('vaHist'))return;
+ const names=(opt.names?opt.names():[]).slice().sort((a,b)=>a.localeCompare(b));$('vaHP').innerHTML='<option value="">Everyone</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+ const setQ=n=>{const t=new Date(),f=new Date();f.setDate(t.getDate()-n);$('vaHF').value=dk(f);$('vaHT').value=dk(t)};
+ if(!H.f){setQ(6)}else{$('vaHF').value=H.f;$('vaHT').value=H.t;$('vaHP').value=H.p||''}
+ document.querySelectorAll('[data-vaq]').forEach(b=>b.onclick=()=>{setQ(+b.dataset.vaq);V.loadHistory()});
+ $('vaHGo').onclick=()=>V.loadHistory();$('vaHP').onchange=()=>V.loadHistory();$('vaHX').onclick=()=>V.exportHistory();
+ V.loadHistory()};
+V.loadHistory=async function(){const $=id=>document.getElementById(id);H.f=$('vaHF').value;H.t=$('vaHT').value;H.p=$('vaHP').value;$('vaHOut').innerHTML='<div class="va-e">Loading…</div>';
+ let r;try{r=await H.opt.call({action:'activity',from:H.f,to:H.t,name:H.p})}catch(e){r=null}
+ if(!r||!r.ok){$('vaHOut').innerHTML='<div class="va-e">Could not load the history. Please try again.</div>';return}
+ H.rows=r.rows;const tabs=H.opt.tabs||{},roles=H.opt.roles||{};
+ const people=new Set(r.rows.map(x=>x.name)),mins=r.rows.reduce((a,x)=>a+x.min,0),chs=r.rows.reduce((a,x)=>a+x.ch,0);
+ const sel=$('vaHP');[...people].forEach(n=>{if(![...sel.options].some(o=>o.value===n)){const o=document.createElement('option');o.textContent=n;sel.appendChild(o)}});
+ let h=`<div class="va-sum"><span class="va-chip">${r.rows.length} visit${r.rows.length===1?'':'s'}</span><span class="va-chip">${people.size} ${people.size===1?'person':'people'}</span><span class="va-chip">${dur(mins)} in total</span><span class="va-chip">${chs} change${chs===1?'':'s'}</span></div>`;
+ if(!r.rows.length){$('vaHOut').innerHTML=h+'<div class="va-e">No visits in this period.</div>';return}
+ h+='<div class="va-tw"><table class="va-t"><thead><tr><th>Name</th><th>Role</th><th>Opened</th><th>Last active</th><th>Time spent</th><th>Device</th><th>Pages used</th><th>Changes</th></tr></thead><tbody>';
+ let day='';r.rows.forEach((x,i)=>{if(x.date!==day){day=x.date;h+=`<tr class="va-day"><td colspan="8">${fd(day)}</td></tr>`}
+  const tl=x.tabs?x.tabs.split(', ').map(t=>esc(tabs[t]||t)).join(', '):'-';
+  h+=`<tr><td class="va-n"><b>${esc(x.name)}</b></td><td>${roles[x.role]?`<span class="va-tag">${esc(roles[x.role])}</span>`:esc(x.role)}</td><td>${esc(x.open)}</td><td>${esc(x.last)}</td><td class="va-n">${dur(x.min)}</td><td class="va-n">${esc(x.dev)}</td><td>${tl}</td><td class="va-n">${x.ch?`<button class="va-btn sm" data-vaw="${i}">${x.ch} – view</button>`:'0'}</td></tr><tr hidden id="vaW${i}"><td colspan="8"><div class="va-what">${esc(x.what)}</div></td></tr>`});
+ $('vaHOut').innerHTML=h+'</tbody></table></div>';
+ document.querySelectorAll('[data-vaw]').forEach(b=>b.onclick=()=>{const t=document.getElementById('vaW'+b.dataset.vaw);t.hidden=!t.hidden})};
+async function needExcel(){if(window.ExcelJS)return true;await new Promise(res=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=res;s.onerror=res;document.head.appendChild(s)});return !!window.ExcelJS}
+V.exportHistory=async function(){if(!H.rows.length){alert('Nothing to export. Press Show first.');return}if(!await needExcel()){alert('Excel library could not load.');return}
+ const tabs=H.opt.tabs||{},roles=H.opt.roles||{},app=H.opt.app||'Vibes app';
+ const wb=new ExcelJS.Workbook();wb.creator=app+' · Samir@vibes.ae';const ws=wb.addWorksheet('Activity history',{views:[{state:'frozen',ySplit:4,showGridLines:false}]});
+ const C=[['Date',14],['Name',26],['Role',12],['Opened',9],['Last active',11],['Time spent (min)',12],['Device',13],['Pages used',38],['Changes',9],['What changed',70]];
+ ws.mergeCells(1,1,1,C.length);ws.getCell(1,1).value=app+' – Activity history';ws.getCell(1,1).font={name:'Arial',bold:true,size:15};
+ ws.mergeCells(2,1,2,C.length);ws.getCell(2,1).value=fd(H.f)+' to '+fd(H.t)+(H.p?' · '+H.p:' · everyone')+' · exported '+new Date().toLocaleString('en-GB')+' · Samir@vibes.ae · INTERNAL';ws.getCell(2,1).font={name:'Arial',size:9,color:{argb:'FF6B7378'}};
+ for(let i=1;i<=C.length;i++)ws.getCell(3,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFCE00FF'}};ws.getRow(3).height=4;
+ const hr=ws.getRow(4);C.forEach((c,i)=>{const x=hr.getCell(i+1);x.value=c[0];x.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'},size:10};x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B0B0B'}};x.alignment={vertical:'middle',wrapText:true};ws.getColumn(i+1).width=c[1]});hr.height=30;
+ H.rows.forEach(x=>{const[y,m,d]=x.date.split('-').map(Number);const r=ws.addRow([new Date(Date.UTC(y,m-1,d)),x.name,roles[x.role]||x.role,x.open,x.last,x.min,x.dev,x.tabs?x.tabs.split(', ').map(t=>tabs[t]||t).join(', '):'',x.ch,x.what]);
+  r.font={name:'Arial',size:10};r.alignment={vertical:'top',wrapText:true};r.getCell(1).numFmt='ddd dd mmm yyyy';const b={style:'thin',color:{argb:'FFE4E6E7'}};r.eachCell({includeEmpty:true},c=>c.border={bottom:b})});
+ const last=ws.rowCount;const t=ws.addRow(['TOTAL',H.rows.length+' visits','','','',{formula:`SUM(F5:F${last})`},'','',{formula:`SUM(I5:I${last})`},'']);t.eachCell({includeEmpty:true},c=>{c.font={name:'Arial',bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFBAFF00'}}});
+ ws.autoFilter={from:{row:4,column:1},to:{row:last,column:C.length}};
+ const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=app.replace(/[^A-Za-z0-9 ]/g,'')+' - Activity history '+H.f+' to '+H.t+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+})();
+/* ===== end Vibes shared ===== */
+
+</script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbwdmWv7zsG_bNj9djZJ_pcW-1QdqKLkMu5VkfM6_3KMhQQpNcnw3ZlGykd16aLEr50f/exec';
 const $=id=>document.getElementById(id);
@@ -308,18 +429,15 @@ const URGENT_DAYS=14;
 let P=[],ACC=null,ME='',TEMP=false,view='cal',editId=null,form=null;
 const AUTH='vp27_auth';let PIN='',REV=-1,BUSY=false;
 const store={get(){try{return JSON.parse(localStorage.getItem(AUTH)||'null')}catch(e){return null}},set(o){try{localStorage.setItem(AUTH,JSON.stringify(o))}catch(e){}},clear(){try{localStorage.removeItem(AUTH)}catch(e){}}};
-async function api(action,extra){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN,by:ME},(action==='rev'||action==='load')?hb():{},extra||{}))});const j=await r.json();if(j&&j.pres)setPres(j.pres);return j}
+async function api(action,extra){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN,by:ME,sid:VA.sid,dvt:VA.dev},(action==='rev'||action==='load')?hb():{},extra||{}))});const j=await r.json();if(j&&j.pres)setPres(j.pres);return j}
 let PRES=null;const TABN={cal:'Calendar',list:'Projects',dash:'Dashboard',miss:'Missing info',rep:'Reports',set:'Settings'};
 function hb(){const ed=$('drawer')&&$('drawer').classList.contains('show');return{tab:ed?'project':view,away:document.hidden,proj:ed?((typeof form!=='undefined'&&form&&form.name)||'New project'):''}}
 function ago(ts){if(!ts)return 'Not yet';const d=new Date(ts),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});if(d.toDateString()===n.toDateString())return 'Last seen today '+hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Last seen yesterday '+hm;return 'Last seen '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm}
 function presOf(n){if(!PRES)return null;const o=PRES.online.find(x=>x.name===n);return o?{st:o.away?'away':'on',o}:{st:'off',ts:PRES.seen[n]||0}}
 function presCell(n){const p=presOf(n);if(!p)return '';if(p.st==='on')return '<span class="pd on"></span>Online now';if(p.st==='away')return '<span class="pd aw"></span>Away (app in background)';return '<span class="pd"></span>'+esc(ago(p.ts))}
 const ROLEN={admin:'Admin',team:'Team',view:'View only',temp:'Temporary'};
-function setPres(p){if(ACC!=='admin')return;PRES=p;const others=p.online.filter(x=>x.name!==ME);const act=others.filter(x=>!x.away);$('onN').textContent=act.length;$('onBtn').classList.toggle('none',!act.length);
- const row=x=>`<div class="onr"><span class="pd ${x.away?'aw':'on'}"></span><b>${esc(x.name)}</b><span class="onrole">${ROLEN[x.role]||''}</span><div class="onw2">${x.away?'Away (app in background)':x.tab==='project'?'Editing: '+esc(x.proj):(TABN[x.tab]||'In the app')}</div></div>`;
- $('onPop').innerHTML='<div class="onh">In the app now</div>'+(others.length?others.sort((a,b)=>a.away-b.away||a.name.localeCompare(b.name)).map(row).join(''):'<div class="onempty">Nobody else is in the app right now.</div>')+'<div class="onf">Only you can see this · updates every 20 seconds</div>';
- document.querySelectorAll('[data-pn]').forEach(el=>el.innerHTML=presCell(el.dataset.pn))}
-$('onBtn').onclick=e=>{e.stopPropagation();$('onPop').hidden=!$('onPop').hidden};document.addEventListener('click',e=>{if(!e.target.closest('.onw'))$('onPop').hidden=true});
+function setPres(p){if(ACC!=='admin'){VA.hideOnline();return}PRES=p;VA.setPres(p);document.querySelectorAll('[data-pn]').forEach(el=>el.innerHTML=presCell(el.dataset.pn))}
+$('vaOnWrap').innerHTML=VA.onlineHTML;VA.initOnline({me:()=>ME,names:()=>(TEAMLIST||[]).filter(x=>x.active!==false).map(x=>x.name),tabs:Object.assign({project:'Editing a project'},TABN),roles:ROLEN});
 document.addEventListener('visibilitychange',()=>{if(PIN&&ME)api('rev').catch(()=>{})});
 let TEMPS=[],MYDIV='';const ERR={noaccess:'Your name is not active in the team list',div:'You can only work on projects of your own division',pin:'Wrong PIN',readonly:'View-only access: you can\'t make changes',admin:'Only the admin can do this',same:'The PINs must all be different',conflict:'Someone else changed this project'};
 async function load(quiet){if(!quiet)$('syncInfo').textContent='Loading…';
@@ -363,7 +481,7 @@ function fillWho(){const names=ACC==='admin'?['Samir Haidar']:ACC==='view'?HRN:A
  $('whoSel').innerHTML='<option value="">Select your name</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('')+'';$('tempBox').hidden=true}
 $('whoSel').onchange=()=>{$('tempBox').hidden=$('whoSel').value!=='__temp'};
 $('g2back').onclick=()=>logout();
-function enter(){setTimeout(()=>{if(PIN&&ME)api('rev').catch(()=>{})},50);$('gate').hidden=true;$('meName').textContent=ME;$('meAcc').textContent=(ROLE_L[ACC]||'')+(ACC==='temp'&&MYDIV?' · '+MYDIV:'');const tmp=ACC==='temp';$('cXp').hidden=tmp;$('xpPanel').classList.remove('open');document.querySelector('#tabs [data-v=rep]').hidden=tmp;if(tmp&&view==='rep'){view='cal'}$('newBtn').hidden=!canEdit();$('pinBtn').hidden=true;$('teamBtn').hidden=true;$('setTab').hidden=ACC!=='admin';$('onBtn').hidden=ACC!=='admin';if(ACC!=='admin'){PRES=null;$('onPop').hidden=true}if(ACC!=='admin'&&view==='set')view='cal';setupFilters();buildMS();render()}
+function enter(){setTimeout(()=>{if(PIN&&ME)api('rev').catch(()=>{})},50);$('gate').hidden=true;$('meName').textContent=ME;$('meAcc').textContent=(ROLE_L[ACC]||'')+(ACC==='temp'&&MYDIV?' · '+MYDIV:'');const tmp=ACC==='temp';$('cXp').hidden=tmp;$('xpPanel').classList.remove('open');document.querySelector('#tabs [data-v=rep]').hidden=tmp;if(tmp&&view==='rep'){view='cal'}$('newBtn').hidden=!canEdit();$('pinBtn').hidden=true;$('teamBtn').hidden=true;$('setTab').hidden=ACC!=='admin';if(ACC!=='admin')VA.hideOnline();if(ACC!=='admin'){PRES=null;VA.hideOnline()}if(ACC!=='admin'&&view==='set')view='cal';setupFilters();buildMS();render()}
 $('g2ok').onclick=async()=>{const v=$('whoSel').value;TEMP=false;if(!v){toast('Please pick your name');return}
  ME=v;if(ACC==='temp'){const ok=await load();if(ok!==true)return}store.set({pin:PIN,name:ME,temp:false});enter()};
 $('switchBtn').textContent='Log out';$('switchBtn').onclick=()=>logout();
@@ -383,7 +501,7 @@ function drawTeam(){const by=d=>TMED.map((x,i)=>({x,i})).filter(o=>o.x.div===d);
  $('tmBody').querySelectorAll('[data-ti]').forEach(el=>{const h=()=>{SET_DIRTY=true;const x=TMED[+el.dataset.ti],k=el.dataset.tf;x[k]=k==='active'?el.checked:el.value;if(k==='active'||k==='div')drawTeam()};el.onchange=h;if(el.tagName==='INPUT'&&el.type!=='checkbox')el.oninput=()=>{TMED[+el.dataset.ti][el.dataset.tf]=el.value}})}
 async function rkInfo(){try{const r=await api('reportKeyInfo');if(r.ok)$('rkInfo').textContent=r.on?('Key is ON · created '+r.at+(r.last?' · last used '+r.last:' · not used yet')):'No key – report access is off'}catch(e){}}
 document.addEventListener('click',async e=>{const id=e.target&&e.target.id;if(id==='rkNew'){if(!confirm('Create a new report key? Any old key stops working.'))return;const r=await api('reportKey',{by:ME});if(!r.ok){toast(ERR[r.err]||r.err);return}$('rkVal').value=r.key;$('rkShow').hidden=false;rkInfo()}if(id==='rkCopy'){$('rkVal').select();try{await navigator.clipboard.writeText($('rkVal').value)}catch(x){document.execCommand('copy')}toast('Key copied')}if(id==='rkOff'){if(!confirm('Turn off report access? The current key stops working.'))return;const r=await api('reportKey',{by:ME,off:true});if(r.ok){$('rkShow').hidden=true;$('rkVal').value='';toast('Report access turned off');rkInfo()}}});
-let SET_DIRTY=false;function drawSettings(){rkInfo();if(!SET_DIRTY){TMED=JSON.parse(JSON.stringify(TEAMLIST))}$('tmDiv').innerHTML=TDIVS.map(d=>`<option>${d}</option>`).join('');drawTeam()}
+let SET_DIRTY=false;function drawSettings(){rkInfo();if(ACC==='admin'){if(!document.getElementById('vaHist')){$('vaHistWrap').innerHTML=VA.historyHTML();VA.initHistory({call:b=>api(b.action,b),names:()=>(TEAMLIST||[]).map(x=>x.name),app:'Vibes Projects 2027',tabs:Object.assign({project:'Editing a project'},TABN),roles:ROLEN})}else VA.loadHistory()}if(!SET_DIRTY){TMED=JSON.parse(JSON.stringify(TEAMLIST))}$('tmDiv').innerHTML=TDIVS.map(d=>`<option>${d}</option>`).join('');drawTeam()}
 $('teamBtn').onclick=()=>{};
 $('tmX').onclick=$('tmCancel').onclick=()=>{SET_DIRTY=false;TMED=JSON.parse(JSON.stringify(TEAMLIST));drawTeam();toast('Changes undone')};
 $('tmAdd').onclick=()=>{const n=$('tmName').value.trim().replace(/\s+/g,' ');if(n.length<3){toast('Type the full name');return}if(TMED.some(x=>x.name.toLowerCase()===n.toLowerCase())){toast(n+' is already in the list');return}SET_DIRTY=true;TMED.push({name:n,div:$('tmDiv').value,pos:$('tmPos').value.trim(),type:$('tmType').value,active:true});$('tmName').value='';$('tmPos').value='';drawTeam();toast(n+' added – press Save team list')};
