@@ -76,6 +76,14 @@ function doPost(e) {
     P.setProperty('ADMIN', hash_(a)); P.setProperty('TEAM', hash_(t)); P.setProperty('VIEW', hash_(v)); setupSheets();
     return out_({ ok: true, role: 'admin' });
   }
+  if (r.action === 'report') {
+    const rk = P.getProperty('REPORTKEY');
+    if (!rk || !r.key || hash_('report:' + String(r.key)) !== rk) { Utilities.sleep(800); return out_({ ok: false, err: 'key' }); }
+    const hide = ['staffNames', 'contactNo', 'contactName', 'history', 'bud'];
+    const list = readAll_().map(p => { const o = Object.assign({}, p); hide.forEach(k => delete o[k]); return o; });
+    P.setProperty('REPORTLAST', Utilities.formatDate(new Date(), 'Asia/Dubai', 'yyyy-MM-dd HH:mm'));
+    return out_({ ok: true, at: Utilities.formatDate(new Date(), 'Asia/Dubai', "yyyy-MM-dd'T'HH:mm"), count: list.length, projects: list });
+  }
   if (r.action === 'import' && r.key && P.getProperty('IMPORTKEY') && r.key === P.getProperty('IMPORTKEY')) return import_(r, P, 'Bella (import)');
   const h = hash_(r.pin || '');
   const role = (admin && h === admin) ? 'admin' : (team && h === team) ? 'team' : (view && h === view) ? 'view' : (tmp && h === tmp) ? 'temp' : null;
@@ -169,6 +177,15 @@ function doPost(e) {
       log.appendRow([now, by, 'Team list', '', '', '', String(r.what || 'Team list updated').slice(0, 500)]);
       return out_({ ok: true, team: readTeam_(), rev: rev_(P) });
     }
+    if (r.action === 'reportKey') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      if (r.off) { P.deleteProperty('REPORTKEY'); log.appendRow([now, by, 'Report key', '', '', '', 'Read-only report key turned off']); return out_({ ok: true, off: true }); }
+      const key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40);
+      P.setProperty('REPORTKEY', hash_('report:' + key)); P.setProperty('REPORTKEYAT', Utilities.formatDate(now, 'Asia/Dubai', 'yyyy-MM-dd HH:mm'));
+      log.appendRow([now, by, 'Report key', '', '', '', 'New read-only report key created (old key stopped working)']);
+      return out_({ ok: true, key: key });
+    }
+    if (r.action === 'reportKeyInfo') { if (role !== 'admin') return out_({ ok: false, err: 'admin' }); return out_({ ok: true, on: !!P.getProperty('REPORTKEY'), at: P.getProperty('REPORTKEYAT') || '', last: P.getProperty('REPORTLAST') || '' }); }
     if (r.action === 'import') { if (role !== 'admin') return out_({ ok: false, err: 'admin' }); return import_(r, P, by); }
     return out_({ ok: false, err: 'action' });
   } finally { lock.releaseLock(); }
