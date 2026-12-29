@@ -183,7 +183,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:20px}footer but
 .bsec{margin:10px 0}.blab{font-weight:800;font-size:12.5px;margin:4px 0}.bscroll{overflow-x:auto}
 .btab{width:100%;border-collapse:collapse;font-size:12px;min-width:980px}.btab.lg{min-width:700px}
 .btab th{background:#f3f4f8;font-size:10.5px;color:#555;padding:5px;text-align:left;font-weight:700}.btab td{padding:3px;border-bottom:1px solid #eef0f4}
-.btab input{width:100%;min-height:32px;font-size:12px;padding:2px 6px}.btab input.nm{text-align:right;min-width:64px}.btab input.tx{min-width:110px}
+.btab input{width:100%;min-height:32px;font-size:12px;padding:2px 6px}.btab select.brt{min-height:32px;font-size:12px;min-width:96px}.bunit{font-size:10px;color:#6b7378;text-align:right;padding:1px 4px 0}.bmo{display:flex;gap:3px}.bmo input.dt{min-width:118px;padding:2px 3px}.btab input.nm{text-align:right;min-width:64px}.btab input.tx{min-width:110px}
 .btab .bc{text-align:right;white-space:nowrap;padding-right:8px;min-width:84px}.btab .bc.b{font-weight:800}.bna{color:#bbb;padding-left:8px}
 .bx{border:none;background:none;color:#b33;cursor:pointer;font-size:14px;min-height:0;padding:4px 6px}
 .badd{margin-top:6px;border:1px dashed #c9a6dd;background:#faf5ff;color:#7a00a0;font-weight:700;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;min-height:0}
@@ -424,7 +424,7 @@ const MS=['January','February','March','April','May','June','July','August','Sep
 const KEY=[['div','Division',1],['name','Project name',1],['client','Client',1],['pno','P.N',1],['cat','Category code',1],['mgr','Projects in-charge',1],['cpt','Vibes CPT in-charge',1],['city','City',1],['venue','Venue',1],['start','Show dates',1],['timings','Show Timings',1],['staff','No.Staff',1],['sup','No.Supervisors',1],['roles','Staff roles',1],['uniform','Uniform',1],['accreditation','Accreditation',1],['contract','Contract',1],['waiver','Waiver',1],['payment','Payment terms',1]];
 const PN_OK=v=>/^\d{3,}([\s,\/&+-]+\d{3,})*$/.test(String(v||'').trim());
 const COST_FROM='2027-01';const CPT_DONE=['Sent to CPT','Approved by CPT'],FIN_DONE=['Submitted to Finance','Invoiced','Payment received'];
-const FL={status:'Status',div:'Division',name:'Project name',client:'Client',pno:'P.N',cat:'Category code',mgr:'Projects in-charge',asst:'Project assistant',cpt:'Vibes CPT in-charge',contactName:'Client contact',contactNo:'Contact number',city:'City',venue:'Venue',onlineTraining:'Online training',onlineTrainingTo:'Online training to',onsiteTraining:'Onsite training',onsiteTrainingTo:'Onsite training to',trainingNotes:'Training details',buildFrom:'Build-up from',buildTo:'Build-up to',start:'Show from',end:'Show to',timings:'Show timings',staff:'No.Staff',sup:'No.Supervisors',roles:'Staff roles',uniform:'Uniform',staffNames:'Staff names & numbers',accreditation:'Accreditation',contract:'Contract',waiver:'Waiver',payment:'Payment terms',payDueManual:'Payment due date',budget:'Budget signed',cost:'Costing amount',cptCosting:'CPT costing status',finCosting:'Finance costing status',notes:'Notes / Hall / area',onsite:'Onsite manager',dates:'Show dates',costs:'Costing by month'};
+const FL={status:'Status',div:'Division',name:'Project name',client:'Client',pno:'P.N',cat:'Category code',mgr:'Projects in-charge',asst:'Project assistant',cpt:'Vibes CPT in-charge',contactName:'Client contact',contactNo:'Contact number',city:'City',venue:'Venue',onlineTraining:'Online training',onlineTrainingTo:'Online training to',onsiteTraining:'Onsite training',onsiteTrainingTo:'Onsite training to',trainingNotes:'Training details',buildFrom:'Build-up from',buildTo:'Build-up to',start:'Show from',end:'Show to',timings:'Show timings',staff:'No.Staff',sup:'No.Supervisors',zm:'No.Zone Managers',om:'No.Onsite Managers',roles:'Staff roles',uniform:'Uniform',staffNames:'Staff names & numbers',accreditation:'Accreditation',contract:'Contract',waiver:'Waiver',payment:'Payment terms',payDueManual:'Payment due date',budget:'Budget signed',cost:'Costing amount',cptCosting:'CPT costing status',finCosting:'Finance costing status',notes:'Notes / Hall / area',onsite:'Onsite manager',dates:'Show dates',costs:'Costing by month'};
 const URGENT_DAYS=14;
 let P=[],ACC=null,ME='',TEMP=false,view='cal',editId=null,form=null;
 const AUTH='vp27_auth';let PIN='',REV=-1,BUSY=false;
@@ -641,7 +641,7 @@ const PCOLS=[['Info',p=>badge(check(p))],['Missing',p=>esc(check(p).miss.map(m=>
  ['Projects in-charge',p=>esc(p.mgr.join(', '))],['Project assistant',p=>esc(p.asst.join(', '))],['Vibes CPT in-charge',p=>esc(p.cpt)],['Client contact',p=>esc(p.contactName)],['Contact number',p=>esc(p.contactNo)],['City',p=>esc(p.city)],['Venue',p=>esc(p.venue)],
  ['Online training from',p=>p.onlineTraining?fmt(p.onlineTraining):''],['Online training to',p=>p.onlineTrainingTo?fmt(p.onlineTrainingTo):''],['Onsite training from',p=>p.onsiteTraining?fmt(p.onsiteTraining):''],['Onsite training to',p=>p.onsiteTrainingTo?fmt(p.onsiteTrainingTo):''],['Training details',p=>esc(p.trainingNotes)],
  ['Build-up from',p=>p.buildFrom?fmt(p.buildFrom):''],['Build-up to',p=>p.buildTo?fmt(p.buildTo):''],['Show from',p=>fmt(p.start)],['Show to',p=>fmt(p.end||p.start)],['Show Timings',p=>esc(p.timings)],
- ['No.Staff',p=>p.staff??''],['No.Supervisors',p=>p.sup??''],['Staff roles',p=>esc(p.roles)],['Uniform',p=>esc(p.uniform)],['Staff names & numbers',p=>esc((p.staffNames||'').replace(/\n/g,' · '))],
+ ['No.Staff',p=>p.staff??''],['No.Supervisors',p=>p.sup??''],['No.Zone Managers',p=>p.zm??''],['No.Onsite Managers',p=>p.om??''],['Staff roles',p=>esc(p.roles)],['Uniform',p=>esc(p.uniform)],['Staff names & numbers',p=>esc((p.staffNames||'').replace(/\n/g,' · '))],
  ['Accreditation',p=>esc(p.accreditation)],['Contract',p=>esc(p.contract)],['Waiver',p=>esc(p.waiver)],['Payment terms',p=>esc(p.payment)],['Payment due date',p=>{const d=calcDue(p);return d?fmt(d):''}],['Budget signed',p=>esc(p.budget)],['Budget (AED)',p=>p.bud?'Rev '+p.bud.rev+' · '+bMoney(p.bud.total):''],
  ['Costing amount (AED)',p=>pCost(p)?Number(pCost(p)).toLocaleString('en'):''],['CPT costing status',p=>esc(p.cptCosting)],['Finance costing status',p=>esc(p.finCosting)],['Notes / Hall / area',p=>esc(p.notes)],['Last change',p=>{const h=(p.history||[]).slice(-1)[0];return h?esc(h.by+' · '+h.t.replace('T',' ')):''}],['Onsite manager',p=>esc(p.onsite)]];
 function renderList(L){
@@ -656,7 +656,7 @@ const XCOLS=[['Status',p=>p.status,14],['Division',p=>p.div,12],['Info',p=>LV[ch
  ['Projects in-charge',p=>p.mgr.join(', '),24],['Project assistant',p=>p.asst.join(', '),22],['Vibes CPT in-charge',p=>p.cpt,16],['Client contact',p=>p.contactName,18],['Contact number',p=>p.contactNo,16],['City',p=>p.city,12],['Venue',p=>p.venue,26],
  ['Online training from',p=>p.onlineTraining?fmt(p.onlineTraining):'',14],['Online training to',p=>p.onlineTrainingTo?fmt(p.onlineTrainingTo):'',14],['Onsite training from',p=>p.onsiteTraining?fmt(p.onsiteTraining):'',14],['Onsite training to',p=>p.onsiteTrainingTo?fmt(p.onsiteTrainingTo):'',14],['Training details',p=>p.trainingNotes,24],
  ['Build-up from',p=>p.buildFrom?fmt(p.buildFrom):'',12],['Build-up to',p=>p.buildTo?fmt(p.buildTo):'',12],['Show from',p=>p.start?fmt(p.start):'',12],['Show to',p=>fmt(p.end||p.start),12],['All show dates',p=>range(p),26],['Show Timings',p=>p.timings,22],
- ['No.Staff',p=>p.staff??'',9],['No.Supervisors',p=>p.sup??'',13],['Staff roles',p=>p.roles,22],['Uniform',p=>p.uniform,18],['Staff names & numbers',p=>(p.staffNames||'').replace(/\n/g,'; '),30],
+ ['No.Staff',p=>p.staff??'',9],['No.Supervisors',p=>p.sup??'',13],['No.Zone Managers',p=>p.zm??'',14],['No.Onsite Managers',p=>p.om??'',15],['Staff roles',p=>p.roles,22],['Uniform',p=>p.uniform,18],['Staff names & numbers',p=>(p.staffNames||'').replace(/\n/g,'; '),30],
  ['Accreditation',p=>p.accreditation,12],['Contract',p=>p.contract,14],['Waiver',p=>p.waiver,10],['Payment terms',p=>p.payment,22],['Payment due date',p=>{const d=calcDue(p);return d?fmt(d):''},14],['Budget signed',p=>p.budget,14],['Budget rev',p=>p.bud?'Rev '+p.bud.rev:'',10],['Budget total (AED)',p=>p.bud?Number(p.bud.total):'',16],['Costing amount (AED)',p=>pCost(p)?Number(pCost(p)):'',14],['CPT costing status',p=>p.cptCosting,18],['Finance costing status',p=>p.finCosting,20],
  ['Notes / Hall / area',p=>p.notes,30],['Last change',p=>{const h=(p.history||[]).slice(-1)[0];return h?h.by+' · '+h.t.replace('T',' '):''},26],['Onsite manager',p=>p.onsite,18]];
 async function exportList(L){if(typeof ExcelJS==='undefined'){toast('Excel library not loaded');return}
@@ -869,7 +869,7 @@ const txt=(k,v,ph='',t='text')=>`<input data-f="${k}" type="${t}" value="${esc(v
 const selOther=(k,arr,v)=>{const known=!v||arr.includes(v);return `<select data-so="${k}"><option value="">Select…</option>${arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('')}<option value="__o" ${!known?'selected':''}>Other (type the name)</option></select><input class="other" data-sot="${k}" placeholder="Type here" value="${esc(known?'':v)}" ${known?'hidden':''} style="margin-top:6px">`};
 /* multi-select dropdown with "Other" (in-charge, assistant) */
 const pick=(k,v,list)=>{const others=v.filter(x=>!list.includes(x));return `<div class="pick" data-pick="${k}"><button type="button"><span>${esc(v.join(', ')||'Select one or more…')}</span></button><div class="msm"><input class="mss" placeholder="Search…">${list.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${v.includes(n)?'checked':''}> ${esc(n)}</label>`).join('')}<label><input type="checkbox" value="__o" ${others.length?'checked':''}> Other (type the name)</label></div><input class="other" data-pot="${k}" placeholder="Other names, separated by commas" value="${esc(others.join(', '))}" ${others.length?'':'hidden'}></div>`};
-function blank(){return{id:null,div:visibleDivs().length===1?visibleDivs()[0]:'',status:'Not started',mgr:[],asst:[],onsite:'',cpt:'',cat:'',client:'',pno:'',name:'',city:'',venue:'',contactName:'',contactNo:'',start:'',end:'',buildFrom:'',buildTo:'',onlineTraining:'',onlineTrainingTo:'',onsiteTraining:'',onsiteTrainingTo:'',trainingNotes:'',timings:'',sup:null,staff:null,roles:'',staffNames:'',uniform:'',accreditation:'',contract:'',waiver:'',budget:'',payment:'',cost:'',payDueManual:'',cptCosting:'',finCosting:'',notes:'',history:[]}}
+function blank(){return{id:null,div:visibleDivs().length===1?visibleDivs()[0]:'',status:'Not started',mgr:[],asst:[],onsite:'',cpt:'',cat:'',client:'',pno:'',name:'',city:'',venue:'',contactName:'',contactNo:'',start:'',end:'',buildFrom:'',buildTo:'',onlineTraining:'',onlineTrainingTo:'',onsiteTraining:'',onsiteTrainingTo:'',trainingNotes:'',timings:'',sup:null,zm:null,om:null,staff:null,roles:'',staffNames:'',uniform:'',accreditation:'',contract:'',waiver:'',budget:'',payment:'',cost:'',payDueManual:'',cptCosting:'',finCosting:'',notes:'',history:[]}}
 function openForm(id){$('tip').style.display='none';editId=id;const p=id?P.find(x=>x.id===id):blank();form=JSON.parse(JSON.stringify(p));
  $('fTitle').textContent=id?'Edit project':'New project';$('delBtn').hidden=!id||ACC!=='admin';$('delBtn').classList.remove('arm');$('delBtn').textContent='Delete project';$('sBtn').hidden=!canEdit();drawForm();$('ovl').classList.add('show');$('drawer').classList.add('show');$('fBody').scrollTop=0}
 function drawForm(){const f=form;const team=ALLTEAM;const ro=!canEdit();
@@ -893,7 +893,7 @@ function drawForm(){const f=form;const team=ALLTEAM;const ro=!canEdit();
  <div class="fld full" data-k="start"><label>Show dates <span class="rq">*</span></label><div id="dRows"></div><button type="button" class="dadd" id="dAdd">+ Add dates</button><div class="hint">One row per period. For a single day, fill only From. Add more rows if the show has separate dates, even in different months.</div></div>
  ${F('timings','Show Timings',txt('timings',f.timings,'e.g. 9:00 AM – 5:00 PM'),{rq:1,full:1})}</div></fieldset>
  <fieldset><legend>Staffing</legend><div class="fg">
- ${F('staff','No.Staff',txt('staff',f.staff,'0','number'),{rq:1})}${F('sup','No.Supervisors',txt('sup',f.sup,'0','number'))}
+ ${F('staff','No.Staff',txt('staff',f.staff,'0','number'),{rq:1})}${F('sup','No.Supervisors',txt('sup',f.sup,'0','number'))}${F('zm','No.Zone Managers',txt('zm',f.zm,'0','number'))}${F('om','No.Onsite Managers',txt('om',f.om,'0','number'))}
  ${F('roles','Staff roles',txt('roles',f.roles,'e.g. 4 ushers, 2 registration'),{full:1})}
  ${F('uniform','Uniform',selOther('uniform',UNIS.filter(u=>u!=='Other'),f.uniform),{rq:1})}
  ${F('staffNames','Staff names & numbers',`<textarea data-f="staffNames" placeholder="One per line: Name – number">${esc(f.staffNames)}</textarea>`,{full:1})}</div></fieldset>
@@ -910,7 +910,7 @@ function drawForm(){const f=form;const team=ALLTEAM;const ro=!canEdit();
  <datalist id="venues">${[...new Set(P.map(p=>p.venue).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <datalist id="cats">${[...new Set(P.map(p=>p.cat).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
  const B=$('fBody');B.innerHTML=h;drawDates();drawCost();drawBud();
- B.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.f;let v=el.value;if(['staff','sup'].includes(k))v=v===''?null:Number(v);form[k]=v;if(k==='div'){drawForm();return}upd()}));
+ B.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.f;let v=el.value;if(['staff','sup','zm','om'].includes(k))v=v===''?null:Number(v);form[k]=v;if(k==='div'){drawForm();return}upd()}));
  B.querySelectorAll('[data-so]').forEach(s=>{const k=s.dataset.so,t=B.querySelector(`[data-sot="${k}"]`);s.onchange=()=>{if(s.value==='__o'){t.hidden=false;t.focus();form[k]=t.value.trim()}else{t.hidden=true;form[k]=s.value}upd()};t.oninput=()=>{form[k]=t.value.trim();upd()}});
  B.querySelectorAll('[data-pick]').forEach(w=>{const k=w.dataset.pick,btn=w.querySelector('button'),menu=w.querySelector('.msm'),ot=w.querySelector('.other');
   const collect=()=>{const sel=[...menu.querySelectorAll('input[type=checkbox]:checked')].map(b=>b.value).filter(v=>v!=='__o');const oth=menu.querySelector('input[value=__o]').checked?ot.value.split(',').map(s=>s.trim()).filter(Boolean):[];form[k]=[...sel,...oth];btn.querySelector('span').textContent=form[k].join(', ')||'Select one or more…';upd()};
@@ -960,13 +960,21 @@ const BFORM='VE/PR/FRM/013 - REV 1 - 23/07/2025';
 const BSIGNED=v=>v==='Yes'||v==='Approved by email';
 const BLOG=[['tr','Transportation','Mode of Transport','Item Capacity'],['fd','Food','Type Of Food','No. of staff covered by the item'],['ac','Accommodation','Type Of Accommodation','No. of staff covered by the item'],['ln','Laundry','Type Of Service',''],['ot','Others','Type Of Service','']];
 const BMIN={c:{st:5,tr:3,fd:3,ac:3,ln:3,ot:3},v:{st:5,tr:2,fd:2,ac:2,ln:2,ot:3}};
-const BST=['n','pos','h','rate','mob','trn','oth','rem'],BLG=['d','cap','price','qty','rem'];
+const BST=['n','pos','rt','h','mf','mt','rate','mob','trn','oth','rem'],BLG=['d','cap','price','qty','rem'];
 const bNum=v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:0};
 const bDMY=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):(s||'');
 const bMoney=n=>Number(n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-const bStUsed=r=>['n','pos','h','rate','mob','trn','oth'].some(k=>String(r[k]??'').trim()!=='');
+const bStUsed=r=>['n','pos','h','mf','mt','rate','mob','trn','oth'].some(k=>String(r[k]??'').trim()!=='');
+const BRT={h:'Hourly',d:'Daily',m:'Monthly'},BRTU={h:'/hr',d:'/day',m:'/month'};
+const bRt=r=>r&&(r.rt==='d'||r.rt==='m')?r.rt:'h';
+/* monthly: each calendar month counts days worked / days in that month (e.g. 1-20 Mar = 20/31) */
+function bMonthFrac(f,t){if(!/^\d{4}-\d\d-\d\d$/.test(f||'')||!/^\d{4}-\d\d-\d\d$/.test(t||'')||t<f)return{v:0,txt:'',ok:false};
+ let [y,m,d]=f.split('-').map(Number);const [ty,tm,td]=t.split('-').map(Number);let v=0;const parts=[];
+ while(y<ty||(y===ty&&m<=tm)){const dim=new Date(y,m,0).getDate();const s=(y===+f.slice(0,4)&&m===+f.slice(5,7))?d:1;const e=(y===ty&&m===tm)?td:dim;const n=e-s+1;v+=n/dim;parts.push(n+'/'+dim);m++;if(m>12){m=1;y++}}
+ return{v,txt:parts.join(' + '),ok:true}}
+const bStQty=r=>bRt(r)==='m'?bMonthFrac(r.mf,r.mt).v:bNum(r.h);
 const bLgUsed=r=>['d','cap','price','qty'].some(k=>String(r[k]??'').trim()!=='');
-const bStPer=r=>bNum(r.h)*bNum(r.rate)+bNum(r.mob)+bNum(r.trn)+bNum(r.oth);
+const bStPer=r=>bStQty(r)*bNum(r.rate)+bNum(r.mob)+bNum(r.trn)+bNum(r.oth);
 const bStTot=r=>bStPer(r)*bNum(r.n);
 const bLgTot=r=>bNum(r.price)*bNum(r.qty);
 const bRef=(pno,rev)=>`${pno||'[Project No]'} - PRF 013 - ${String(rev).padStart(3,'0')}`;
@@ -974,7 +982,7 @@ function bEmptySide(s){const o={st:[]};for(let i=0;i<BMIN[s].st;i++)o.st.push({}
 function bHdr(p){const rs=RANGES(p);const s=rs.length?rs[0].from:p.start,e=rs.length?rs.reduce((a,r)=>r.to>a?r.to:a,rs[0].to):(p.end||p.start);
  const tr=p.onsiteTraining?[p.onsiteTraining,p.onsiteTrainingTo]:p.onlineTraining?[p.onlineTraining,p.onlineTrainingTo]:null;
  let due='';try{due=calcDue(p)}catch(x){}if(!due&&p.start&&costRows(p).length>1)due='Per costing month';
- const st=(p.staff??'')===''||p.staff===null?'':p.staff+' staff'+(p.sup?' + '+p.sup+' supervisor'+(p.sup>1?'s':''):'');
+ const pl=(n,w)=>n?' + '+n+' '+w+(n>1?'s':''):'';const st=(p.staff??'')===''||p.staff===null?'':p.staff+' staff'+pl(p.sup,'supervisor')+pl(p.zm,'zone manager')+pl(p.om,'onsite manager');
  return{client:p.client||'',name:p.name||'',pno:p.pno||'',staff:st,events:s?(bDMY(s)+(e&&e!==s?' to '+bDMY(e):'')):'',timings:p.timings||'',loc:[p.venue,p.city].filter(Boolean).join(', '),training:tr?(bDMY(tr[0])+(tr[1]&&tr[1]!==tr[0]?' to '+bDMY(tr[1]):'')):'',due:bDMY(due)}}
 function bCalc(b){const side=s=>{const x=b[s]||{};const st=(x.st||[]).reduce((a,r)=>a+bStTot(r),0);const lg={};let l=0;BLOG.forEach(([k])=>{lg[k]=(x[k]||[]).reduce((a,r)=>a+bLgTot(r),0);l+=lg[k]});return{st,lg,log:l,tot:st+l}};const c=side('c'),v=side('v');return{c,v,grand:c.tot+v.tot}}
 let BUD=null,BLIST=null; /* BUD = editor state {p,b,mode,ro} */
@@ -1014,20 +1022,21 @@ function bDraw(){const {b,p,rev,meta}=BUD;const h=b.hdr;const prep=meta?meta.by:
  s+=`<div class="bcard bsum"><div><span>Total under client cost</span><b data-bt="c.tot"></b></div><div><span>Total under Vibes cost</span><b data-bt="v.tot"></b></div><div class="g"><span>Grand total Vibes + Client cost</span><b data-bt="grand"></b></div><div class="bprep">Prepared by: <b>${esc(prep)}</b> · Approved and signed by: <b>Samir Haidar</b> (signature on the printed copy)</div></div>`;
  const B=$('bBody');B.innerHTML=s;
  B.querySelectorAll('[data-bp]').forEach(el=>el.addEventListener('input',()=>{const ks=el.dataset.bp.split('.');let o=BUD.b;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=el.value;BUD.dirty=true;if(el.dataset.bp==='hdr.pno')$('bRefIn').value=bRef(el.value,BUD.rev);bTot()}));
+ B.querySelectorAll('[data-brt]').forEach(el=>el.addEventListener('change',()=>{const[sd,i]=el.dataset.brt.split('.');const r=BUD.b[sd].st[+i];const was=bRt(r);r.rt=el.value==='h'?'':el.value;if(was!==el.value){r.h='';r.mf='';r.mt=''}BUD.dirty=true;bKeep(()=>bDraw())}));
  B.querySelectorAll('[data-badd]').forEach(x=>x.onclick=()=>{const[sd,k]=x.dataset.badd.split('.');BUD.b[sd][k].push({});BUD.dirty=true;bKeep(()=>bDraw())});
  B.querySelectorAll('[data-bdel]').forEach(x=>x.onclick=()=>{const[sd,k,i]=x.dataset.bdel.split('.');const L=BUD.b[sd][k];L.splice(+i,1);if(!L.length)L.push({});BUD.dirty=true;bKeep(()=>bDraw())});
- if(BUD.ro)B.querySelectorAll('input,textarea,button').forEach(x=>{if(x.tagName==='BUTTON')x.hidden=true;else x.disabled=true});bTot()}
+ if(BUD.ro)B.querySelectorAll('input,textarea,button,select').forEach(x=>{if(x.tagName==='BUTTON')x.hidden=true;else x.disabled=true});bTot()}
 function bKeep(fn){const B=$('bBody'),y=B.scrollTop;fn();B.scrollTop=y}
 function bSide(sd,title,stLab){const x=BUD.b[sd];const del=(k,i)=>`<button type="button" class="bx" data-bdel="${sd}.${k}.${i}" title="Remove row">✕</button>`;
- let s=`<div class="bcard"><div class="bband">${title}</div>${sd==='v'?'<div class="bsub">Staffing</div>':''}<div class="bsec"><div class="blab">${stLab}</div><div class="bscroll"><table class="btab"><thead><tr><th>N. of Staff</th><th>Staff Position</th><th>No. of hours</th><th>Rate/hour</th><th>Mobile allowance</th><th>Transportation allowance</th><th>Other allowances</th><th>Total per staff</th><th>TOTAL</th><th>Remarks</th><th></th></tr></thead><tbody>`;
- x.st.forEach((r,i)=>{const P2=`${sd}.st.${i}.`;s+=`<tr><td>${bInp(P2+'n',r.n,'nm','number')}</td><td>${bInp(P2+'pos',r.pos,'tx')}</td><td>${bInp(P2+'h',r.h,'nm','number')}</td><td>${bInp(P2+'rate',r.rate,'nm','number')}</td><td>${bInp(P2+'mob',r.mob,'nm','number')}</td><td>${bInp(P2+'trn',r.trn,'nm','number')}</td><td>${bInp(P2+'oth',r.oth,'nm','number')}</td><td class="bc" data-bt="${sd}.st.${i}.per"></td><td class="bc b" data-bt="${sd}.st.${i}.tot"></td><td>${bInp(P2+'rem',r.rem,'tx')}</td><td>${del('st',i)}</td></tr>`});
+ let s=`<div class="bcard"><div class="bband">${title}</div>${sd==='v'?'<div class="bsub">Staffing</div>':''}<div class="bsec"><div class="blab">${stLab}</div><div class="bscroll"><table class="btab"><thead><tr><th>N. of Staff</th><th>Staff Position</th><th>Rate type</th><th>Hours / days / period</th><th>Rate (AED)</th><th>Mobile allowance</th><th>Transportation allowance</th><th>Other allowances</th><th>Total per staff</th><th>TOTAL</th><th>Remarks</th><th></th></tr></thead><tbody>`;
+ x.st.forEach((r,i)=>{const P2=`${sd}.st.${i}.`;s+=`<tr><td>${bInp(P2+'n',r.n,'nm','number')}</td><td>${bInp(P2+'pos',r.pos,'tx')}</td><td><select class="brt" data-brt="${sd}.${i}">${['h','d','m'].map(k=>`<option value="${k}"${bRt(r)===k?' selected':''}>${BRT[k]}</option>`).join('')}</select></td><td>${bRt(r)==='m'?`<div class="bmo">${bInp(P2+'mf',r.mf,'dt','date')}${bInp(P2+'mt',r.mt,'dt','date')}</div><div class="bunit" data-bt="${sd}.st.${i}.mfr"></div>`:bInp(P2+'h',r.h,'nm','number',bRt(r)==='d'?'days':'hours')+`<div class="bunit">${bRt(r)==='d'?'days':'hours'}</div>`}</td><td>${bInp(P2+'rate',r.rate,'nm','number')}<div class="bunit">AED${BRTU[bRt(r)]}</div></td><td>${bInp(P2+'mob',r.mob,'nm','number')}</td><td>${bInp(P2+'trn',r.trn,'nm','number')}</td><td>${bInp(P2+'oth',r.oth,'nm','number')}</td><td class="bc" data-bt="${sd}.st.${i}.per"></td><td class="bc b" data-bt="${sd}.st.${i}.tot"></td><td>${bInp(P2+'rem',r.rem,'tx')}</td><td>${del('st',i)}</td></tr>`});
  s+=`</tbody></table></div><button type="button" class="badd" data-badd="${sd}.st">+ Add staff row</button><div class="brow"><label class="brem">Remark ${bInp('rem.'+sd+'s',BUD.b.rem[sd+'s'],'tx')}</label><div class="bsubt">Staffing total <b data-bt="${sd}.st"></b></div></div></div><div class="bsub">Logistics / Additional requirement</div>`;
  BLOG.forEach(([k,lab,dl,cl])=>{s+=`<div class="bsec"><div class="blab">${lab}</div><div class="bscroll"><table class="btab lg"><thead><tr><th>${dl}</th><th>${cl||''}</th><th>Price per item</th><th>No. of items</th><th>TOTAL</th><th>Remarks</th><th></th></tr></thead><tbody>`;
   x[k].forEach((r,i)=>{const P2=`${sd}.${k}.${i}.`;s+=`<tr><td>${bInp(P2+'d',r.d,'tx')}</td><td>${cl?bInp(P2+'cap',r.cap,'tx'):'<span class="bna">–</span>'}</td><td>${bInp(P2+'price',r.price,'nm','number')}</td><td>${bInp(P2+'qty',r.qty,'nm','number')}</td><td class="bc b" data-bt="${sd}.${k}.${i}.tot"></td><td>${bInp(P2+'rem',r.rem,'tx')}</td><td>${del(k,i)}</td></tr>`});
   s+=`</tbody></table></div><button type="button" class="badd" data-badd="${sd}.${k}">+ Add ${lab.toLowerCase()} row</button></div>`});
  s+=`<div class="brow"><label class="brem">Remark ${bInp('rem.'+sd+'l',BUD.b.rem[sd+'l'],'tx')}</label><div class="bsubt">Logistics total <b data-bt="${sd}.log"></b></div></div><div class="btotal">Total under ${sd==='c'?'client':'Vibes'} cost <b data-bt="${sd}.tot2"></b></div></div>`;return s}
 function bTot(){const b=BUD.b,c=bCalc(b),B=$('bBody');const set=(k,v)=>B.querySelectorAll(`[data-bt="${k}"]`).forEach(e=>e.textContent=v);
- ['c','v'].forEach(sd=>{b[sd].st.forEach((r,i)=>{set(`${sd}.st.${i}.per`,bStUsed(r)?bMoney(bStPer(r)):'');set(`${sd}.st.${i}.tot`,bStUsed(r)?bMoney(bStTot(r)):'')});BLOG.forEach(([k])=>b[sd][k].forEach((r,i)=>set(`${sd}.${k}.${i}.tot`,bLgUsed(r)?bMoney(bLgTot(r)):'')));
+ ['c','v'].forEach(sd=>{b[sd].st.forEach((r,i)=>{set(`${sd}.st.${i}.per`,bStUsed(r)?bMoney(bStPer(r)):'');if(bRt(r)==='m'){const mf=bMonthFrac(r.mf,r.mt);set(`${sd}.st.${i}.mfr`,mf.ok?mf.txt+' = '+(Math.round(mf.v*10000)/10000)+' month':'pick From and To')}set(`${sd}.st.${i}.tot`,bStUsed(r)?bMoney(bStTot(r)):'')});BLOG.forEach(([k])=>b[sd][k].forEach((r,i)=>set(`${sd}.${k}.${i}.tot`,bLgUsed(r)?bMoney(bLgTot(r)):'')));
   set(sd+'.st',bMoney(c[sd].st));set(sd+'.log',bMoney(c[sd].log));set(sd+'.tot','AED '+bMoney(c[sd].tot));set(sd+'.tot2','AED '+bMoney(c[sd].tot))});set('grand','AED '+bMoney(c.grand))}
 function bClean(b){const o={hdr:b.hdr,rem:b.rem||{}};['c','v'].forEach(sd=>{o[sd]={st:b[sd].st.filter(bStUsed).map(r=>{const x={};BST.forEach(k=>{if(String(r[k]??'').trim()!=='')x[k]=String(r[k]).trim()});return x})};BLOG.forEach(([k])=>o[sd][k]=b[sd][k].filter(bLgUsed).map(r=>{const x={};BLG.forEach(f=>{if(String(r[f]??'').trim()!=='')x[f]=String(r[f]).trim()});return x}))});return o}
 function bClose(force){if(!force&&BUD&&BUD.dirty&&!BUD.ro&&!confirmClose())return;$('budDlg').classList.remove('show');BUD=null}
@@ -1036,7 +1045,7 @@ $('bX').onclick=()=>bClose();
 $('bRefresh').onclick=()=>{if(!BUD)return;const cur=P.find(x=>x.id===BUD.p.id)||BUD.p;BUD.b.hdr=bHdr(Object.assign({},cur,editId===cur.id&&form?form:{}));BUD.dirty=true;bKeep(()=>bDraw());toast('Details reloaded from the project')};
 $('bSave').onclick=async()=>{if(!BUD||BUD.ro)return;const data=bClean(BUD.b);const c=bCalc(data);const nUsed=['c','v'].reduce((a,sd)=>a+data[sd].st.length+BLOG.reduce((q,[k])=>q+data[sd][k].length,0),0);
  if(!nUsed){toast('Add at least one line before saving');return}
- const bad=[];['c','v'].forEach(sd=>data[sd].st.forEach(r=>{if(!r.pos||!bNum(r.n))bad.push((sd==='c'?'Client':'Vibes')+' staffing: each line needs No. of staff and Staff position')}));if(bad.length){toast(bad[0]);return}
+ const bad=[];['c','v'].forEach(sd=>data[sd].st.forEach(r=>{if(!r.pos||!bNum(r.n))bad.push((sd==='c'?'Client':'Vibes')+' staffing: each line needs No. of staff and Staff position');if(bRt(r)==='m'&&!bMonthFrac(r.mf,r.mt).ok)bad.push((sd==='c'?'Client':'Vibes')+' staffing: monthly line "'+(r.pos||'')+'" needs a From and To date (To on or after From)')}));if(bad.length){toast(bad[0]);return}
  const p=P.find(x=>x.id===BUD.p.id);const b=$('bSave');b.disabled=true;b.textContent='Saving…';BUSY=true;
  const what=BUD.mode==='new'?(BUD.rev===0?'Created budget Rev 0':'Created budget Rev '+BUD.rev+' (status reset to No)'):'Edited budget Rev '+BUD.rev;
  try{const r=await api('saveBudget',{id:p.id,base:p.upd||'',mode:BUD.mode,rev:BUD.rev,budget:data,total:Math.round(c.grand*100)/100,client:Math.round(c.c.tot*100)/100,vibes:Math.round(c.v.tot*100)/100,ref:bRef(data.hdr.pno,BUD.rev),what,by:ME+(TEMP?' (temp)':'')});
@@ -1060,14 +1069,18 @@ function bGrid(p,x,list){const b=x.data,h=b.hdr,c=bCalc(b),rows=[];let r=5;const
  const add=(cells,ht)=>{rows.push({r,cells,ht:Math.max(9,Math.round(ht*0.8))});r++};const C=(c0,v,st,o={})=>Object.assign({c:c0,v,st},o);
  const hp=[['Client',h.client,'Timings',h.timings],['Project Name',h.name,'Location',h.loc],['Project No.',h.pno,'Training',h.training],['Number of staff',h.staff,'Due Date',h.due],['Rev No.',String(x.rev),'Rev Date',bDMY(x.date)],['Event Dates',h.events,'Reference No.',bRef(h.pno,x.rev)]];
  hp.forEach(([a,av,f,fv])=>add([C(0,a,'lab'),C(1,av||'N/A','val',{cs:4}),C(5,f,'lab',{cs:2}),C(7,fv||'N/A','val',{cs:4})],18));
+ const NEWRT=['c','v'].some(sd=>((b[sd]||{}).st||[]).some(q=>bRt(q)!=='h'));
  let vStart=0;const side=(sd,title,stLab)=>{const x2=b[sd];if(sd==='v')vStart=r;add([C(0,title,'band',{cs:11})],22);if(sd==='v')add([C(0,'Staffing','sub',{cs:11})],18);
   const st=x2.st.slice();if(!st.length)st.push(null);const top=r;
-  add([C(0,stLab,'blk',{rs:st.length+1}),...['N. of Staff','Staff Position','No. of hours','Rate/hour','Mobile\nAllowance','Transportation\nAllowance','Other\nAllowances','Total per staff','TOTAL','Remarks'].map((t,i)=>C(i+1,t,'hd'))],30);
+  add([C(0,stLab,'blk',{rs:st.length+1}),...['N. of Staff','Staff Position',NEWRT?'Hours / Days /\nPeriod':'No. of hours',NEWRT?'Rate (AED)':'Rate/hour','Mobile\nAllowance','Transportation\nAllowance','Other\nAllowances','Total per staff','TOTAL','Remarks'].map((t,i)=>C(i+1,t,'hd'))],30);
   const stCells=[];st.forEach(q=>{if(!q){add([1,2,3,4,5,6,7,8,9,10].map(i=>C(i,'N/A','na')),16);return}
    const n=(k,col,f)=>q[k]!==undefined&&q[k]!==''?C(col,bNum(q[k]),'num',{fmt:f}):C(col,'N/A','na');
-   const cells=[n('n',1,'q'),C(2,q.pos||'N/A','cell'),n('h',3,'q'),n('rate',4,'m'),n('mob',5,'m'),n('trn',6,'m'),n('oth',7,'m'),
+   const rt=bRt(q),mf=rt==='m'?bMonthFrac(q.mf,q.mt):null;const qtyC=!NEWRT?n('h',3,'q'):rt==='m'?C(3,mf.v,'num',{nf:'0.0000" mth"',txt:mf.txt+' mth'}):(q.h!==undefined&&q.h!==''?C(3,bNum(q.h),'num',{nf:rt==='d'?'#,##0.##" days"':'#,##0.##" hrs"',txt:(Math.round(bNum(q.h)*100)/100)+(rt==='d'?' days':' hrs')}):C(3,'N/A','na'));
+   const rateC=!NEWRT?n('rate',4,'m'):q.rate!==undefined&&q.rate!==''?C(4,bNum(q.rate),'num',{nf:'#,##0.00"'+BRTU[rt]+'"',txt:(Number.isInteger(bNum(q.rate))?bNum(q.rate).toLocaleString('en'):bMoney(bNum(q.rate)))+BRTU[rt]}):C(4,'N/A','na');
+   const remT=(rt==='m'?'Monthly '+bDMY(q.mf)+' – '+bDMY(q.mt)+(q.rem?' · ':''):'')+(q.rem||'');
+   const cells=[n('n',1,'q'),C(2,q.pos||'N/A','cell'),qtyC,rateC,n('mob',5,'m'),n('trn',6,'m'),n('oth',7,'m'),
     C(8,bStPer(q),'num',{fmt:'m',fm:`N(${A(4,r)})*N(${A(3,r)})+N(${A(5,r)})+N(${A(6,r)})+N(${A(7,r)})`}),
-    C(9,bStTot(q),'num',{fmt:'m',b:1,fm:`${A(8,r)}*N(${A(1,r)})`}),C(10,q.rem||'','cell')];stCells.push(A(9,r));add(cells,16)});
+    C(9,bStTot(q),'num',{fmt:'m',b:1,fm:`${A(8,r)}*N(${A(1,r)})`}),C(10,remT,'cell')];stCells.push(A(9,r));add(cells,16)});
   const stRow=r;add([C(0,'Remark:','lab'),C(1,b.rem[sd+'s']||'','cell',{cs:3}),C(4,'STAFFING TOTAL','tot',{cs:5}),C(9,c[sd].st,'totn',{fmt:'m',fm:stCells.length?`SUM(${stCells.join(',')})`:'0'}),C(10,'','tot')],18);
   add([C(0,'Logistics / Additional requirement','sub',{cs:11})],18);const lgCells=[];
   BLOG.forEach(([k,lab,dl,cl])=>{const L2=x2[k].slice();if(!L2.length)L2.push(null);
@@ -1102,7 +1115,7 @@ async function bXlsx(p,x,list){if(typeof ExcelJS==='undefined'){toast('Excel lib
    a.value=cl.fm?{formula:cl.fm,result:cl.v}:cl.v;const s=BSTY[cl.st]||{};
    a.font={name:'Arial',size:s.sz||9,bold:!!(s.b||cl.b),italic:!!s.it,color:{argb:'FF'+(s.col||'0B0B0B')}};
    a.alignment={horizontal:s.al||(typeof cl.v==='number'?'right':'left'),vertical:s.va||'middle',wrapText:!!s.wrap||cl.st==='cell',indent:(s.al==='center')?0:1};
-   if(cl.fmt==='m')a.numFmt='#,##0.00';else if(cl.fmt==='q')a.numFmt='#,##0.##';
+   if(cl.nf)a.numFmt=cl.nf;else if(cl.fmt==='m')a.numFmt='#,##0.00';else if(cl.fmt==='q')a.numFmt='#,##0.##';
    if(cl.st&&!s.noBorder)for(let i=0;i<rs;i++)for(let j=0;j<cs;j++){const z=ws.getCell(row.r+i,cl.c+1+j);z.border=BOR;if(s.fill)z.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+s.fill}}}})});
  if(!g.one)ws.getRow(g.vStart-1).addPageBreak();ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:g.one?1:0,horizontalCentered:true,margins:{left:0.3,right:0.3,top:0.35,bottom:0.45,header:0.15,footer:0.2},printArea:'A1:K'+g.last};
  ws.headerFooter={oddFooter:'&L&"Arial"&8'+BFORM+'&R&"Arial"&8Page &P of &N'};
@@ -1114,7 +1127,7 @@ async function bPdf(p,x,list){try{await ldS('https://cdnjs.cloudflare.com/ajax/l
  const build=(fk,pad,mh,split)=>{const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const cover={};
   const mk=row=>{const out=[];const at={};row.cells.forEach(cl=>at[cl.c]=cl);for(let col=0;col<11;col++){if(cover[row.r+':'+col])continue;const cl=at[col];
    if(!cl){out.push({content:'',styles:{lineWidth:0,minCellHeight:row.ht*mh}});continue}const cs=cl.cs||1,rs=cl.rs||1;for(let i=0;i<rs;i++)for(let j=0;j<cs;j++)if(i||j)cover[(row.r+i)+':'+(col+j)]=1;
-   const s=BSTY[cl.st]||{};let v=cl.v;if(typeof v==='number')v=cl.fmt==='q'?String(Math.round(v*100)/100):bMoney(v);
+   const s=BSTY[cl.st]||{};let v=cl.v;if(cl.txt!==undefined)v=cl.txt;else if(typeof v==='number')v=cl.fmt==='q'?String(Math.round(v*100)/100):bMoney(v);
    out.push({content:v??'',colSpan:cs,rowSpan:rs,styles:{fontStyle:(s.b||cl.b)?(s.it?'bolditalic':'bold'):(s.it?'italic':'normal'),fontSize:(s.sz||9)*fk,textColor:rgb(s.col||'0B0B0B'),fillColor:s.fill?rgb(s.fill):false,halign:s.al||(typeof cl.v==='number'?'right':'left'),valign:s.va||'middle',lineWidth:cl.st&&!s.noBorder?0.15:0,minCellHeight:row.ht*mh}});col+=cs-1}
    return out};
   const body1=g.rows.filter(x=>x.r<g.vStart).map(mk),body2=g.rows.filter(x=>x.r>=g.vStart).map(mk);
